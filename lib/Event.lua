@@ -34,6 +34,7 @@ local EventManager = Class({
       self.keyMap = nil
       self.__controller = self.controller
       self.controller = nil
+      self.__factories = {}
       self.__objects = {}
       self.__objectIndex = {}
       for _, e in pairs(EVENT) do
@@ -185,6 +186,12 @@ local EventManager = Class({
     end
   end,
 
+  addFactories = function(self, factories)
+    if L.t(factories) then
+      self.__factories = factories
+    end
+  end,
+
   fire = function(self, e, id, o, ...)
     id = getEventId(id)
     -- debug('IN', id, e, o, ...)
@@ -213,7 +220,24 @@ local EventManager = Class({
   updateObject = function(self, o)
     local _o = self.__objectIndex[o._uid_]
     if not L.x(_o) then
-      return
+      if not L.x(o._KEY_) then
+        return
+      end
+      local f = self.__factories[o._KEY_]
+      if not L.f(f) then
+        return
+      end
+      local obj = f(o)
+      if L.x(obj) then
+        obj._uid_ = o._uid_
+        self:addObjects(obj)
+        _o = self.__objectIndex[o._uid_]
+        if not L.x(_o) then
+          error("Client Factory Failure 2")
+        end
+      else
+        error("Client Factory Failure 1")
+      end
     end
     _o.h = o.h
     _o.w = o.w

@@ -17,6 +17,7 @@ local SmallTextBlock = require("ui.SmallTextBlock").SmallTextBlock
 local Data = require("Data")
 local DataManager, IADataBroadcaster, IADataListener =
   Data.DataManager, Data.IADataBroadcaster, Data.IADataListener
+local KEY = require("assets.MAP").KEY
 
 local function demo()
   local Rect2D = AGameUIObject:extend(ICollidePusher, IRectLine)
@@ -76,117 +77,137 @@ local function demo()
     end,
   }
 
-  local rect1 = Rect2D:new({
-    id = "red",
-    x = 25,
-    y = 300,
-    w = 50,
-    h = 50,
-    speed = 120,
-    vector = moveVectors[MOVE.NONE]:copy(),
-    color = COLOR.RED,
-  })
+  local factories = {}
 
-  local rect2 = Rect1DX:new({
-    id = "green",
-    x = 125,
-    y = 300,
-    w = 140,
-    h = 100,
-    speed = 50,
-    vector = moveVectors[MOVE.NONE]:copy(),
-    color = COLOR.GREEN,
-  })
+  factories[KEY.RECT1] = function(o)
+    return Rect2D:new({
+      -- id = "red",
+      x = o._c.x,
+      y = o._c.y,
+      w = o.w,
+      h = o.h,
+      -- speed = 120,
+      -- vector = moveVectors[MOVE.NONE]:copy(),
+      color = COLOR.RED,
+    })
+  end
 
-  local rect3 = Rect1DY:new({
-    id = "blue",
-    x = 265,
-    y = 300,
-    w = 110,
-    h = 25,
-    speed = 40,
-    vector = moveVectors[MOVE.NONE]:copy(),
-    color = COLOR.BLUE,
-  })
+  factories[KEY.RECT2] = function(o)
+    return Rect1DX:new({
+      -- id = "green",
+      x = o._c.x,
+      y = o._c.y,
+      w = o.w,
+      h = o.h,
+      -- speed = 50,
+      -- vector = moveVectors[MOVE.NONE]:copy(),
+      color = COLOR.GREEN,
+    })
+  end
+
+  factories[KEY.RECT3] = function(o)
+    return Rect1DY:new({
+      -- id = "blue",
+      x = o._c.x,
+      y = o._c.y,
+      w = o.w,
+      h = o.h,
+      -- speed = 40,
+      -- vector = moveVectors[MOVE.NONE]:copy(),
+      color = COLOR.BLUE,
+    })
+  end
   -- rect3:whiteList({ "boy" })
 
-  local rect4 = RectPassive:new({
-    id = "magenta",
-    x = 385,
-    y = 300,
-    w = 40,
-    h = 120,
-    speed = 90,
-    vector = moveVectors[MOVE.NONE]:copy(),
-    color = COLOR.MAGENTA,
-  })
+  factories[KEY.RECT4] = function(o)
+    return RectPassive:new({
+      -- id = "magenta",
+      x = o._c.x,
+      y = o._c.y,
+      w = o.w,
+      h = o.h,
+      -- speed = 90,
+      -- vector = moveVectors[MOVE.NONE]:copy(),
+      color = COLOR.MAGENTA,
+    })
+  end
 
-  local rect5 = Rect2D:new({
-    id = "yellow",
-    x = 505,
-    y = 300,
-    w = 60,
-    h = 90,
-    speed = 110,
-    vector = moveVectors[MOVE.NONE]:copy(),
-    color = COLOR.YELLOW,
-  }, AutoMove, IStateMove)
+  factories[KEY.RECT5] = function(o)
+    return Rect2D:new({
+      -- id = "yellow",
+      x = o._c.x,
+      y = o._c.y,
+      w = o.w,
+      h = o.h,
+      -- speed = 110,
+      -- vector = moveVectors[MOVE.NONE]:copy(),
+      color = COLOR.YELLOW,
+    } --[[, AutoMove, IStateMove]])
+  end
 
-  local rect6 = RectStatic:new({
-    id = "cyan",
-    x = 625,
-    y = 300,
-    w = 100,
-    h = 100,
-    speed = 110,
-    vector = moveVectors[MOVE.NONE]:copy(),
-    color = COLOR.CYAN,
-  })
+  factories[KEY.RECT6] = function(o)
+    return RectStatic:new({
+      -- id = "cyan",
+      x = o._c.x,
+      y = o._c.y,
+      w = o.w,
+      h = o.h,
+      -- speed = 110,
+      -- vector = moveVectors[MOVE.NONE]:copy(),
+      color = COLOR.CYAN,
+    })
+  end
 
-  local rect7 = Rect2D:new({
-    id = "bouncer",
-    x = 25,
-    y = 400,
-    w = 60,
-    h = 90,
-    speed = 240,
-    vector = moveVectors[MOVE.NONE]:copy(),
-    color = COLOR.ORANGE,
-  }, AutoBounce, IStateMove)
+  factories[KEY.RECT7] = function(o)
+    return Rect2D:new({
+      -- id = "bouncer",
+      x = o._c.x,
+      y = o._c.y,
+      w = o.w,
+      h = o.h,
+      -- speed = 240,
+      -- vector = moveVectors[MOVE.NONE]:copy(),
+      color = COLOR.ORANGE,
+    } --[[, AutoBounce, IStateMove]])
+  end
 
   local EXAMPLE_KEY = "abcdef"
 
-  local boy = PusherBoy:new({
-    id = "boy",
-    x = 200,
-    y = 50,
-    w = 60,
-    h = 92,
-    speed = 120,
-    vector = moveVectors[MOVE.NONE]:copy(),
-    _getData = function(self, key)
-      if key ~= EXAMPLE_KEY then
-        error("UNKNOWN DATA KEY")
-      end
-      return self:c().x .. "," .. self:c().y
-    end,
-    _getKeys = function(self)
-      return { EXAMPLE_KEY }
-    end,
-  }, IADataBroadcaster)
+  factories[KEY.BOY] = function(o)
+    return PusherBoy:new({
+      -- id = "boy",
+      x = o._c.x,
+      y = o._c.y,
+      w = o.w,
+      h = o.h,
+      -- speed = 120,
+      -- vector = moveVectors[MOVE.NONE]:copy(),
+      -- _getData = function(self, key)
+      --   if key ~= EXAMPLE_KEY then
+      --     error("UNKNOWN DATA KEY")
+      --   end
+      --   return self:c().x .. "," .. self:c().y
+      -- end,
+      -- _getKeys = function(self)
+      --   return { EXAMPLE_KEY }
+      -- end,
+    } --[[, IADataBroadcaster]])
+  end
 
   -- boy:whiteList({ "blue" })
 
-  local boy2 = PusherBoy:new({
-    id = "boy2",
-    channel = "boy2",
-    x = 400,
-    y = 150,
-    w = 60,
-    h = 92,
-    speed = 120,
-    vector = moveVectors[MOVE.NONE]:copy(),
-  })
+  factories[KEY.BOY2] = function(o)
+    return PusherBoy:new({
+      -- id = "boy2",
+      -- channel = "boy2",
+      x = o._c.x,
+      y = o._c.y,
+      w = o.w,
+      h = o.h,
+      -- speed = 120,
+      -- vector = moveVectors[MOVE.NONE]:copy(),
+    })
+  end
 
   local textBlock = SmallTextBlock:new({
     _getKeys = function(self)
@@ -200,52 +221,64 @@ local function demo()
     end,
   }, IADataListener)
 
-  dataManager:register(boy)
-  dataManager:subscribe(textBlock)
+  -- dataManager:register(boy)
+  -- dataManager:subscribe(textBlock)
 
-  local objects = {
-    dataManager,
-    -- rect1,
-    rect2,
-    rect3,
-    rect4,
-    rect5,
-    rect6,
-    rect7,
-    boy,
-    boy2,
-    textBlock,
-    RectStatic:new({
-      id = "wall",
-      x = 0,
-      y = 0,
-      w = 800,
-      h = 3,
-    }),
-    RectStatic:new({
-      id = "wall",
-      x = 0,
-      y = 3,
-      w = 3,
-      h = 594,
-    }),
-    RectStatic:new({
-      id = "wall",
-      x = 797,
-      y = 3,
-      w = 3,
-      h = 594,
-    }),
-    RectStatic:new({
-      id = "wall",
-      x = 0,
-      y = 597,
-      w = 800,
-      h = 3,
-    }),
-  }
+  factories[KEY.WALL] = function(o)
+    return RectStatic:new({
+      -- id = "wall",
+      x = o._c.x,
+      y = o._c.y,
+      w = o.w,
+      h = o.h,
+    })
+  end
 
-  return objects
+  local objects = {}
+
+  -- local objects = {
+  --   dataManager,
+  --   -- rect1,
+  --   rect2,
+  --   rect3,
+  --   rect4,
+  --   rect5,
+  --   rect6,
+  --   rect7,
+  --   boy,
+  --   boy2,
+  --   textBlock,
+  --   RectStatic:new({
+  --     id = "wall",
+  --     x = 0,
+  --     y = 0,
+  --     w = 800,
+  --     h = 3,
+  --   }),
+  --   RectStatic:new({
+  --     id = "wall",
+  --     x = 0,
+  --     y = 3,
+  --     w = 3,
+  --     h = 594,
+  --   }),
+  --   RectStatic:new({
+  --     id = "wall",
+  --     x = 797,
+  --     y = 3,
+  --     w = 3,
+  --     h = 594,
+  --   }),
+  --   RectStatic:new({
+  --     id = "wall",
+  --     x = 0,
+  --     y = 597,
+  --     w = 800,
+  --     h = 3,
+  --   }),
+  -- }
+
+  return objects, factories
 end
 
 return demo

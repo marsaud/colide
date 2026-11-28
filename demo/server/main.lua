@@ -50,7 +50,7 @@ local ServerController = AController:extend({
       for _, ctrlm in pairs(ctrlms) do
         local ctrl, channel = parse(ctrlm, "|")
         ctrl = tonumber(ctrl)
-        if ctrl ~= nil then
+        if ctrl ~= nil and channel ~= nil then
           ctrls[channel] = ctrl
         end
       end
@@ -94,6 +94,7 @@ function love.load()
       controller = sc,
       keyMap = {
         _uid_ = true,
+        _KEY_ = true,
         h = true,
         w = true,
         _c = true,

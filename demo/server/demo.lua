@@ -17,6 +17,7 @@ local SmallTextBlock = require("ui.SmallTextBlock").SmallTextBlock
 local Data = require("Data")
 local DataManager, IADataBroadcaster, IADataListener =
   Data.DataManager, Data.IADataBroadcaster, Data.IADataListener
+local KEY = require("assets.MAP").KEY
 
 local function demo()
   local Rect2D = AGameUIObject:extend(ICollidePusher, IRectLine)
@@ -77,6 +78,7 @@ local function demo()
   }
 
   local rect1 = Rect2D:new({
+    _KEY_ = KEY.RECT1,
     id = "red",
     x = 25,
     y = 300,
@@ -88,6 +90,7 @@ local function demo()
   })
 
   local rect2 = Rect1DX:new({
+    _KEY_ = KEY.RECT2,
     id = "green",
     x = 125,
     y = 300,
@@ -99,6 +102,7 @@ local function demo()
   })
 
   local rect3 = Rect1DY:new({
+    _KEY_ = KEY.RECT3,
     id = "blue",
     x = 265,
     y = 300,
@@ -111,6 +115,7 @@ local function demo()
   -- rect3:whiteList({ "boy" })
 
   local rect4 = RectPassive:new({
+    _KEY_ = KEY.RECT4,
     id = "magenta",
     x = 385,
     y = 300,
@@ -122,6 +127,7 @@ local function demo()
   })
 
   local rect5 = Rect2D:new({
+    _KEY_ = KEY.RECT5,
     id = "yellow",
     x = 505,
     y = 300,
@@ -133,6 +139,7 @@ local function demo()
   }, AutoMove, IStateMove)
 
   local rect6 = RectStatic:new({
+    _KEY_ = KEY.RECT6,
     id = "cyan",
     x = 625,
     y = 300,
@@ -144,6 +151,7 @@ local function demo()
   })
 
   local rect7 = Rect2D:new({
+    _KEY_ = KEY.RECT7,
     id = "bouncer",
     x = 25,
     y = 400,
@@ -157,6 +165,7 @@ local function demo()
   local EXAMPLE_KEY = "abcdef"
 
   local boy = PusherBoy:new({
+    _KEY_ = KEY.BOY,
     id = "boy",
     x = 200,
     y = 50,
@@ -178,6 +187,7 @@ local function demo()
   -- boy:whiteList({ "blue" })
 
   local boy2 = PusherBoy:new({
+    _KEY_ = KEY.BOY2,
     id = "boy2",
     channel = "boy2",
     x = 400,
@@ -216,6 +226,7 @@ local function demo()
     boy2,
     textBlock,
     RectStatic:new({
+      _KEY_ = KEY.WALL,
       id = "wall",
       x = 0,
       y = 0,
@@ -223,6 +234,7 @@ local function demo()
       h = 3,
     }),
     RectStatic:new({
+      _KEY_ = KEY.WALL,
       id = "wall",
       x = 0,
       y = 3,
@@ -230,6 +242,7 @@ local function demo()
       h = 594,
     }),
     RectStatic:new({
+      _KEY_ = KEY.WALL,
       id = "wall",
       x = 797,
       y = 3,
@@ -237,6 +250,7 @@ local function demo()
       h = 594,
     }),
     RectStatic:new({
+      _KEY_ = KEY.WALL,
       id = "wall",
       x = 0,
       y = 597,

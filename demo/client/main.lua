@@ -83,7 +83,9 @@ function love.load()
         _health = true,
       },
     })
-    c:addObjects(table.unpack(b()))
+    local objects, factories = b()
+    c:addObjects(table.unpack(objects))
+    c:addFactories(factories)
     table.insert(contexts, c)
     client:connect()
   end
