@@ -220,7 +220,7 @@ local Server = Class({
   end,
 })
 
-IServerListener = {
+AServerListener = Class({
   [SERVER_EVENTS.CLIENT_CREATED] = function(self, server, client, ...)
     error("REQUIRES IMPLEMENTATION")
   end,
@@ -228,9 +228,9 @@ IServerListener = {
   [SERVER_EVENTS.CLIENT_REMOVED] = function(self, server, client, ...)
     error("REQUIRES IMPLEMENTATION")
   end,
-}
+})
 
-ALoopListener = {
+ALoopListener = Class({
   listen = function(self, messages)
     if self._listen then
       self:_listen(messages)
@@ -244,11 +244,11 @@ ALoopListener = {
   getServer = function(self)
     return self._server
   end,
-}
+})
 
 return {
   ALoopListener = ALoopListener,
   Server = Server,
-  IServerListener = IServerListener,
+  AServerListener = AServerListener,
   SERVER_EVENTS = SERVER_EVENTS,
 }

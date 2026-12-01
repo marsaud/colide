@@ -52,12 +52,24 @@ local EventManager = Class({
 
   startDiff = function(self)
     self.__diff = true
+    -- for _, map in pairs(self.__objects) do
+    --   for _, o in pairs(map) do
+    --     self:registerDiff(o)
+    --   end
+    -- end
+    return self
+  end,
+
+  fullDiff = function(self)
+    local stateDiff = {}
     for _, map in pairs(self.__objects) do
       for _, o in pairs(map) do
-        self:registerDiff(o)
+        if L.x(o.serialize) then
+          table.insert(stateDiff, o:serialize(self.__keyMap))
+        end
       end
     end
-    return self
+    return table.concat(stateDiff, "%")
   end,
 
   tick = function(self, dt, dry)
@@ -205,7 +217,7 @@ local EventManager = Class({
       if c.catch then
         local _effect = c:catch(e, id, o, ...)
         effect = _effect or effect
-        if e == EVENT.COMMIT and _effect and self.__diff then
+        if e == EVENT.COMMIT and _effect then
           self:registerDiff(c)
         end
       end
@@ -268,7 +280,7 @@ local EventManager = Class({
   end,
 
   registerDiff = function(self, o)
-    if not L.x(o.serialize) then
+    if not self.__diff or not L.x(o.serialize) then
       return
     end
     if not L.x(o.__eventManager) or o.__eventManager ~= self then

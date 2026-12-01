@@ -13,7 +13,10 @@ local Control = require("Control")
 -- END IMPORTS
 
 local L = require("lib")
-local Server = require("network.server").Server
+local s = require("network.server")
+local Server = s.Server
+local AServerListener = s.AServerListener
+local SERVER_EVENTS = s.SERVER_EVENTS
 local parse = require("network.protocol").parse
 local AController = Control.AController
 
@@ -66,7 +69,7 @@ local ServerController = AController:extend({
   end,
 })
 
-local server = Server:new()
+local mainServer = Server:new()
 
 ---@diagnostic disable-next-line: duplicate-set-field
 function love.load()
@@ -87,7 +90,25 @@ function love.load()
   -- local test = require("collideDebug/test")
   -- table.insert(boots, test)
 
-  local sc = ServerController:new({ server = server })
+  local ServerListener = AServerListener:extend({
+    __constructors = {
+      ServerListener = function(self)
+        if not L.x(self.eventManager) then
+          error("EventManager instance required")
+        end
+        self.__eventManager = self.eventManager
+        self.eventManager = nil
+      end
+    },
+    [SERVER_EVENTS.CLIENT_CREATED] = function(self, server, client)
+      local stateDiff = self.__eventManager:fullDiff()
+      server:sendToClient(client, stateDiff)
+    end,
+    [SERVER_EVENTS.CLIENT_REMOVED] = function()
+    end
+  })
+
+  local sc = ServerController:new({ server = mainServer })
 
   for _, b in ipairs(boots) do
     local c = EventManager:new({
@@ -105,6 +126,7 @@ function love.load()
     c:addObjects(table.unpack(b()))
     c:startDiff()
     table.insert(contexts, c)
+    mainServer:addListener(ServerListener:new({ eventManager = c }))
   end
 
   contextIndex = 1
@@ -124,7 +146,7 @@ function love.update(dt)
   contexts[currentContextIndex]:tick(dt)
   local _, gameStateDiff = contexts[currentContextIndex]:flush()
   if L.x(gameStateDiff) then
-    local ok, err = server:broadCast(gameStateDiff)
+    local ok, err = mainServer:broadCast(gameStateDiff)
     if not ok then
       error(err)
     end
@@ -176,11 +198,11 @@ function love.keypressed(key)
   end
   if key == "r" then
     love.event.quit("restart")
-    server:close()
+    mainServer:close()
   end
   if key == "escape" then
     love.event.quit(0)
-    server:close()
+    mainServer:close()
   end
 
   if key == "c" then

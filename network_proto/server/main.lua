@@ -9,7 +9,7 @@ local ALoopListener = s.ALoopListener
 
 local messageCount = 0
 
-local Listener = Class(ALoopListener, {
+local Listener = ALoopListener:extend({
   _listen = function(self, messages)
     for _, m in pairs(messages) do
       messageCount = messageCount + 1
