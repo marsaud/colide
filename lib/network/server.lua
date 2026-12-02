@@ -33,9 +33,7 @@ local Server = Class({
       self._server:settimeout(0)
       self._running = false
       self._listeners = {}
-      if self._verbose then
-        print(string.format("Server listening on %s:%d", HOST, PORT))
-      end
+      self.print(string.format("Server listening on %s:%d", HOST, PORT))
       self._count = 0
     end,
   },
@@ -109,8 +107,8 @@ local Server = Class({
       self:removeClient(client)
       return false, err
     end
+    self._count = self._count + 1
     self:print("Server sent to " .. client.address .. " (" .. self._count .. "): " .. message)
-
     return true
   end,
 
@@ -124,7 +122,6 @@ local Server = Class({
         end
       end
     end
-    self._count = self._count + 1
     return ok, err
   end,
 
