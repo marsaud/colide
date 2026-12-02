@@ -23,8 +23,8 @@ local run = function()
   })
   local ainst = A:new()
   printT(ainst)
-  printT(ainst.__constructors.keys)
-  printT(ainst.__constructors.values)
+  printT(ainst.__constructors.__keys)
+  printT(ainst.__constructors.__values)
   print("---")
 
   local B = A:extend({
@@ -39,8 +39,8 @@ local run = function()
   })
   local binst = B:new()
   printT(binst)
-  printT(binst.__constructors.keys)
-  printT(binst.__constructors.values)
+  printT(binst.__constructors.__keys)
+  printT(binst.__constructors.__values)
   print("---")
 
   local C = B:extend({
@@ -55,8 +55,8 @@ local run = function()
   })
   local cinst = C:new()
   printT(cinst)
-  printT(cinst.__constructors.keys)
-  printT(cinst.__constructors.values)
+  printT(cinst.__constructors.__keys)
+  printT(cinst.__constructors.__values)
   print("---")
 
   ainst._a = 11

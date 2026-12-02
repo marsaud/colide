@@ -15,6 +15,7 @@ local Control = require("Control")
 local L = require("lib")
 local s = require("network.server")
 local Server = s.Server
+local setKeyMap = require("Serializable").setKeyMap
 local AServerListener = s.AServerListener
 local SERVER_EVENTS = s.SERVER_EVENTS
 local parse = require("network.protocol").parse
@@ -71,6 +72,16 @@ local ServerController = AController:extend({
 
 local mainServer = Server:new()
 
+setKeyMap({
+  _uid_ = true,
+  _KEY_ = true,
+  h = true,
+  w = true,
+  _c = true,
+  _health = true,
+  _state = true,
+})
+
 ---@diagnostic disable-next-line: duplicate-set-field
 function love.load()
   local boots = {}
@@ -98,14 +109,13 @@ function love.load()
         end
         self.__eventManager = self.eventManager
         self.eventManager = nil
-      end
+      end,
     },
     [SERVER_EVENTS.CLIENT_CREATED] = function(self, server, client)
       local stateDiff = self.__eventManager:fullDiff()
       server:sendToClient(client, stateDiff)
     end,
-    [SERVER_EVENTS.CLIENT_REMOVED] = function()
-    end
+    [SERVER_EVENTS.CLIENT_REMOVED] = function() end,
   })
 
   local sc = ServerController:new({ server = mainServer })
@@ -113,15 +123,6 @@ function love.load()
   for _, b in ipairs(boots) do
     local c = EventManager:new({
       controller = sc,
-      keyMap = {
-        _uid_ = true,
-        _KEY_ = true,
-        h = true,
-        w = true,
-        _c = true,
-        _health = true,
-        _state = true,
-      },
     })
     c:addObjects(table.unpack(b()))
     c:startDiff()

@@ -28,10 +28,6 @@ local EventManager = Class({
       if not L.x(self.controller) then
         error("AController instance required")
       end
-      if L.t(self.keyMap) then
-        self.__keyMap = self.keyMap
-      end
-      self.keyMap = nil
       self.__controller = self.controller
       self.controller = nil
       self.__factories = {}
@@ -65,7 +61,7 @@ local EventManager = Class({
     for _, map in pairs(self.__objects) do
       for _, o in pairs(map) do
         if L.x(o.serialize) then
-          table.insert(stateDiff, o:serialize(self.__keyMap))
+          table.insert(stateDiff, o:serialize())
         end
       end
     end
@@ -100,7 +96,7 @@ local EventManager = Class({
     if self.__diff then
       local stateDiffMem = {}
       for o, _ in pairs(self.__diffs) do
-        table.insert(stateDiffMem, o:serialize(self.__keyMap))
+        table.insert(stateDiffMem, o:serialize())
         self.__diffs[o] = nil
       end
       stateDiff = table.concat(stateDiffMem, "%")

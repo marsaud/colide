@@ -2,6 +2,19 @@ local L = require("lib")
 
 local _uid_ = 1
 
+local __keyMap = {}
+
+local setKeyMap = function(map)
+  if not L.t(map) then
+    error("Keymap is expected as a table")
+  end
+  __keyMap = map
+end
+
+local getKeyMap = function()
+  return __keyMap
+end
+
 local function _s(o, params)
   local keyMap, keyProtect, value = params.keyMap, params.keyProtect, params.value
   if L.n(o) then
@@ -77,8 +90,8 @@ local Serializable = {
     end,
   },
 
-  serialize = function(self, keyMap, unserializeCallbackName)
-    return serialize(self, keyMap, unserializeCallbackName)
+  serialize = function(self, unserializeCallbackName)
+    return serialize(self, getKeyMap(), unserializeCallbackName)
   end,
 }
 
@@ -90,8 +103,14 @@ local NotSerializable = {
   },
 }
 
-local function unserialize(data)
-  local u, err = load(data, "_", "t", { unz = unz })
+local function unserialize(data, unserializeCallbackNames)
+  if L.x(unserializeCallbackNames) and not L.t(unserializeCallbackNames) then
+    error("Unserialize callbacks must be provided as a table")
+  end
+  if not L.x(unserializeCallbackNames) then
+    unserializeCallbackNames = { [DEFAULT_UNSERIALIZE_CALLBACK_NAME] = unz }
+  end
+  local u, err = load(data, "_", "t", unserializeCallbackNames)
   if err then
     print(data)
     error(err)
@@ -108,5 +127,7 @@ return {
   serialize = serialize,
   Serializable = Serializable,
   unserialize = unserialize,
+  setKeyMap = setKeyMap,
+  getKeyMap = getKeyMap,
   unz = unz,
 }
