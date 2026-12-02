@@ -9,6 +9,8 @@ local love = love
 -- local debug = require("Debug").debug
 local EventManager = require("Event").EventManager
 local speedFactor = require("Move").speedFactor
+local C = require("Const")
+local MESSAGE = C.MESSAGE
 local Control = require("Control")
 local KeyboardController = Control.KeyboardController
 local DispatchController = Control.DispatchController
@@ -39,7 +41,7 @@ local objectReader = {
       return nil
     end
     local newObject
-    local separator = self._state:find("%", 1, true)
+    local separator = self._state:find(MESSAGE.SEPARATOR, 1, true)
     if not separator then
       newObject = self._state
       self._state = ""
@@ -73,15 +75,6 @@ function love.load()
   for _, b in ipairs(boots) do
     local c = EventManager:new({
       controller = controller,
-      keyMap = {
-        _uid_ = true,
-        h = true,
-        w = true,
-        _c = true,
-        x = true,
-        y = true,
-        _health = true,
-      },
     })
     local objects, factories = b()
     c:addObjects(table.unpack(objects))

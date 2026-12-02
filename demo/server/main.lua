@@ -2,16 +2,14 @@ package.path = "lib/?.lua;lib/?/init.lua;assets/?.lua;" .. package.path
 
 -- CONFORT TWEAKS
 require("workHelpers")
--- local love = love
 -- END CONFORT TWEAKS
 
--- IMPORTS
 -- local debug = require("Debug").debug
 local EventManager = require("Event").EventManager
 local speedFactor = require("Move").speedFactor
 local Control = require("Control")
--- END IMPORTS
 
+local MESSAGE = require("Const").MESSAGE
 local L = require("lib")
 local s = require("network.server")
 local Server = s.Server
@@ -49,10 +47,10 @@ local ServerController = AController:extend({
   fetch = function(self)
     local messages = self._server:poll()
     for _, message in ipairs(messages) do
-      local ctrlms = parse(message, "%", true)
+      local ctrlms = parse(message, MESSAGE.SEPARATOR, true)
       local ctrls = {}
       for _, ctrlm in pairs(ctrlms) do
-        local ctrl, channel = parse(ctrlm, "|")
+        local ctrl, channel = parse(ctrlm, MESSAGE.VALUE_SEPARATOR)
         ctrl = tonumber(ctrl)
         if ctrl ~= nil and channel ~= nil then
           ctrls[channel] = ctrl
@@ -75,6 +73,7 @@ local mainServer = Server:new()
 setKeyMap({
   _uid_ = true,
   _KEY_ = true,
+  _DEL_ = true,
   h = true,
   w = true,
   _c = true,
@@ -88,18 +87,6 @@ function love.load()
 
   local demo = require("demo")
   table.insert(boots, demo)
-
-  -- local bricks = require("bricks/bricks")
-  -- table.insert(boots, bricks)
-
-  -- local invaders = require("invaders/invaders")
-  -- table.insert(boots, invaders)
-
-  -- local groupDemo = require("groupDemo/groupDemo")
-  -- table.insert(boots, groupDemo)
-
-  -- local test = require("collideDebug/test")
-  -- table.insert(boots, test)
 
   local ServerListener = AServerListener:extend({
     __constructors = {
@@ -126,8 +113,8 @@ function love.load()
     })
     c:addObjects(table.unpack(b()))
     c:startDiff()
-    table.insert(contexts, c)
     mainServer:addListener(ServerListener:new({ eventManager = c }))
+    table.insert(contexts, c)
   end
 
   contextIndex = 1

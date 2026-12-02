@@ -146,9 +146,9 @@ local ClientControllerWrapper = AController:extend({
     end
     local ctrlms = {}
     for ch, ctrl in pairs(ctrls) do
-      table.insert(ctrlms, format("|", ctrl, ch))
+      table.insert(ctrlms, format(C.MESSAGE.VALUE_SEPARATOR, ctrl, ch))
     end
-    local message = format("%", table.unpack(ctrlms))
+    local message = format(C.MESSAGE.SEPARATOR, table.unpack(ctrlms))
     local _, err = self._client:send(message)
     if err then
       error(err)
