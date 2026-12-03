@@ -28,10 +28,6 @@ local EventManager = Class({
       if not L.x(self.controller) then
         error("AController instance required")
       end
-      if L.t(self.keyMap) then
-        self.__keyMap = self.keyMap
-      end
-      self.keyMap = nil
       self.__controller = self.controller
       self.controller = nil
       self.__factories = {}
@@ -41,7 +37,6 @@ local EventManager = Class({
         self.__objects[e] = {}
       end
       self._ID = 0
-      self.__diffs = {}
     end,
   },
 
@@ -52,11 +47,7 @@ local EventManager = Class({
 
   startDiff = function(self)
     self.__diff = true
-    -- for _, map in pairs(self.__objects) do
-    --   for _, o in pairs(map) do
-    --     self:registerDiff(o)
-    --   end
-    -- end
+    self.__diffs = {}
     return self
   end,
 
@@ -65,11 +56,11 @@ local EventManager = Class({
     for _, map in pairs(self.__objects) do
       for _, o in pairs(map) do
         if L.x(o.serialize) then
-          table.insert(stateDiff, o:serialize(self.__keyMap))
+          table.insert(stateDiff, o:serialize())
         end
       end
     end
-    return table.concat(stateDiff, "%")
+    return table.concat(stateDiff, C.MESSAGE.SEPARATOR)
   end,
 
   tick = function(self, dt, dry)
@@ -100,10 +91,10 @@ local EventManager = Class({
     if self.__diff then
       local stateDiffMem = {}
       for o, _ in pairs(self.__diffs) do
-        table.insert(stateDiffMem, o:serialize(self.__keyMap))
+        table.insert(stateDiffMem, o:serialize())
         self.__diffs[o] = nil
       end
-      stateDiff = table.concat(stateDiffMem, "%")
+      stateDiff = table.concat(stateDiffMem, C.MESSAGE.SEPARATOR)
     end
     self:purge()
     for _, f in pairs(self.__objects[EVENT.FLUSH]) do
@@ -141,11 +132,10 @@ local EventManager = Class({
       if L.x(o._uid_) then
         self.__objectIndex[o._uid_] = o
       end
-      return true
     else
       o.__EV_INDEX = nil
-      return false
     end
+    return inserted
   end,
 
   _remove = function(self, o)
@@ -154,7 +144,9 @@ local EventManager = Class({
     end
     o.__eventManager = nil
     o.__EV_INDEX = nil
-    self.__objectIndex[o._uid_] = nil
+    if L.x(o._uid_) then
+      self.__objectIndex[o._uid_] = nil
+    end
   end,
 
   addObjects = function(self, ...)
@@ -200,8 +192,11 @@ local EventManager = Class({
 
   addFactories = function(self, factories)
     if L.t(factories) then
-      self.__factories = factories
+      for k, f in pairs(factories) do
+        self.__factories[k] = f
+      end
     end
+    return self
   end,
 
   fire = function(self, e, id, o, ...)
@@ -230,6 +225,9 @@ local EventManager = Class({
   end,
 
   updateObject = function(self, o)
+    if not L.x(o._uid_) then
+      return
+    end
     local _o = self.__objectIndex[o._uid_]
     if not L.x(_o) then
       if not L.x(o._KEY_) then
@@ -250,19 +248,22 @@ local EventManager = Class({
       else
         error("Client Factory Failure 1")
       end
+    elseif _o._DEL_ then
+      self:removeObjects(_o)
+    else
+      _o.h = o.h
+      _o.w = o.w
+      _o._health = o._health
+      _o._c = Coord:new({ x = o._c.x, y = o._c.y })
+      _o._state = o._state
     end
-    _o.h = o.h
-    _o.w = o.w
-    _o._health = o._health
-    _o._c = Coord:new({ x = o._c.x, y = o._c.y })
-    _o._state = o._state
   end,
 
   delete = function(self, o)
     if not L.x(self.__deleted) then
       self.__deleted = {}
     end
-    o._DELETED = true
+    o._DEL_ = true
     table.insert(self.__deleted, o)
   end,
 
