@@ -119,20 +119,23 @@ local EventManager = Class({
       error("Object " .. o.id .. " already managed")
     end
     o.__EV_INDEX = {}
+    local inserted = false
     for _, e in pairs(EVENT) do
       if o[e] then
         o.__EV_INDEX[e] = self:_id()
         self.__objects[e][o.__EV_INDEX[e]] = o
-        o.__eventManager = self
-        if L.x(o._uid_) then
-          self.__objectIndex[o._uid_] = o
-        end
-        return true
-      else
-        o.__EV_INDEX = nil
-        return false
+        inserted = true
       end
     end
+    if inserted then
+      o.__eventManager = self
+      if L.x(o._uid_) then
+        self.__objectIndex[o._uid_] = o
+      end
+    else
+      o.__EV_INDEX = nil
+    end
+    return inserted
   end,
 
   _remove = function(self, o)
