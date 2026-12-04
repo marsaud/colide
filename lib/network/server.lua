@@ -1,7 +1,9 @@
 local L = require("lib")
+local C = require("Const")
 local OOP = require("OOP")
 local Class = OOP.Class
 local socket = require("socket")
+local protocol = require("network.protocol")
 
 local HOST = "127.0.0.1"
 local PORT = 5000
@@ -34,9 +36,38 @@ local Server = Class({
       self._running = false
       self._listeners = {}
       self.print(string.format("Server listening on %s:%d", HOST, PORT))
-      self._count = 0
+      self._sendCount = 0
+      self._recieveCount = 0
+      self._ID = 0
     end,
   },
+
+  _sendCounter = function(self)
+    self._sendCount = self._sendCount + 1
+    return self._sendCount
+  end,
+
+  _recieveCounter = function(self)
+    self._recieveCount = self._recieveCount + 1
+    return self._recieveCount
+  end,
+
+  _id = function(self)
+    self._ID = self._ID + 1
+    return self._ID
+  end,
+
+  _prepare = function(_, message, client)
+    -- Our protocol uses newline as the message delimiter.
+    if not message:match("\n$") then
+      message = message .. "\n"
+    end
+    return protocol.format(C.MESSAGE.ID_SEPARATOR, client.id, message)
+  end,
+
+  _strip = function(_, message)
+    return message:gsub("\n$", "")
+  end,
 
   addListener = function(self, listener)
     self._listeners[listener] = listener
@@ -64,6 +95,7 @@ local Server = Class({
       socket = _socket,
       address = tostring(_socket),
       buffer = "",
+      id = self:_id(),
     }
     self._clients[_socket] = client
 
@@ -95,20 +127,15 @@ local Server = Class({
   end,
 
   sendToClient = function(self, client, message)
-    -- Our protocol uses newline as the message delimiter.
-    if not message:match("\n$") then
-      message = message .. "\n"
-    end
-
-    local ok, err = client.socket:send(message)
+    local ok, err = client.socket:send(self:_prepare(message, client))
 
     if not ok then
       self:print("Send error (" .. client.address .. "): " .. tostring(err))
       self:removeClient(client)
       return false, err
     end
-    self._count = self._count + 1
-    self:print("Server sent to " .. client.address .. " (" .. self._count .. "): " .. message)
+    self:print("Sent to " ..
+      client.address .. " (" .. self:_sendCounter() .. "): " .. self:_strip(message))
     return true
   end,
 
@@ -167,8 +194,14 @@ local Server = Class({
             -- Remove CR from CRLF
             message = message:gsub("\r$", "")
 
-            self:print("Received (" .. client.address .. "): " .. message)
-
+            self:print(
+              "Received from "
+              .. client.address
+              .. "("
+              .. self:_recieveCounter()
+              .. "): "
+              .. message
+            )
             table.insert(messages, message)
           end
         end

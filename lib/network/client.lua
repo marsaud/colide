@@ -1,7 +1,9 @@
 local L = require("lib")
+local C = require("Const")
 local OOP = require("OOP")
 local Class = OOP.Class
 local socket = require("socket")
+local protocol = require("network.protocol")
 
 local HOST = "127.0.0.1"
 local PORT = 5000
@@ -25,6 +27,38 @@ local Client = Class({
     if self._verbose then
       print(...)
     end
+  end,
+
+  _setId = function(self, id)
+    if L.x(id) then
+      self._id = id
+    end
+  end,
+
+  _getId = function(self)
+    return self._id
+  end,
+
+  _withId = function(self, message)
+    local id = self:_getId()
+    if L.x(id) then
+      id = tonumber(id)
+      message = protocol.format(C.MESSAGE.ID_SEPARATOR, id, message)
+    end
+    return message
+  end,
+
+  _prepare = function(self, message)
+    if type(message) ~= "string" then
+      message = tostring(message)
+    end
+
+    -- Our protocol uses newline as the message delimiter.
+    if not message:match("\n$") then
+      message = message .. "\n"
+    end
+
+    return self:_withId(message)
   end,
 
   connect = function(self)
@@ -73,16 +107,7 @@ local Client = Class({
       return false, "not connected"
     end
 
-    if type(message) ~= "string" then
-      message = tostring(message)
-    end
-
-    -- Our protocol uses newline as the message delimiter.
-    if not message:match("\n$") then
-      message = message .. "\n"
-    end
-
-    local bytes, err = self._socket:send(message)
+    local bytes, err = self._socket:send(self:_prepare(message))
 
     if not bytes then
       self:print("Send error: " .. tostring(err))
@@ -125,7 +150,14 @@ local Client = Class({
         -- Remove optional \r from Windows-style line endings.
         message = message:gsub("\r$", "")
 
-        table.insert(self._messages, message)
+        local id, body = protocol.parse(message, C.MESSAGE.ID_SEPARATOR)
+        if body == nil then
+          body, id = id, nil
+        end
+        self:_setId(id)
+
+        table.insert(self._messages, body)
+        self:print("Recieved: " .. body)
       end
 
       if err == "timeout" then

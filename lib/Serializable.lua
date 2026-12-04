@@ -8,7 +8,10 @@ local setKeyMap = function(map)
   if not L.t(map) then
     error("Keymap is expected as a table")
   end
-  __keyMap = map
+  __keyMap = {}
+  for k, v in pairs(map) do
+    __keyMap[k] = v
+  end
 end
 
 local getKeyMap = function()
@@ -128,6 +131,5 @@ return {
   Serializable = Serializable,
   unserialize = unserialize,
   setKeyMap = setKeyMap,
-  getKeyMap = getKeyMap,
   unz = unz,
 }

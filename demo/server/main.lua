@@ -19,6 +19,8 @@ local SERVER_EVENTS = s.SERVER_EVENTS
 local parse = require("network.protocol").parse
 local AController = Control.AController
 
+local KEY = require("assets.MAP").KEY
+
 local contexts = {}
 local contextIndex
 local currentContextIndex
@@ -47,13 +49,17 @@ local ServerController = AController:extend({
   fetch = function(self)
     local messages = self._server:poll()
     for _, message in ipairs(messages) do
-      local ctrlms = parse(message, MESSAGE.SEPARATOR, true)
+      local id, body = parse(message, MESSAGE.ID_SEPARATOR)
+      if body == nil then
+        body, id = id, ""
+      end
+      local ctrlms = parse(body, MESSAGE.SEPARATOR, true)
       local ctrls = {}
       for _, ctrlm in pairs(ctrlms) do
         local ctrl, channel = parse(ctrlm, MESSAGE.VALUE_SEPARATOR)
         ctrl = tonumber(ctrl)
         if ctrl ~= nil and channel ~= nil then
-          ctrls[channel] = ctrl
+          ctrls[channel .. id] = ctrl
         end
       end
       local next = next
@@ -83,10 +89,9 @@ setKeyMap({
 
 ---@diagnostic disable-next-line: duplicate-set-field
 function love.load()
-  local boots = {}
-
   local demo = require("demo")
-  table.insert(boots, demo)
+
+  local objects, factories = demo()
 
   local ServerListener = AServerListener:extend({
     __constructors = {
@@ -99,6 +104,7 @@ function love.load()
       end,
     },
     [SERVER_EVENTS.CLIENT_CREATED] = function(self, server, client)
+      self.__eventManager:addObjects(factories[KEY.BOY](client.id), factories[KEY.BOY2](client.id))
       local stateDiff = self.__eventManager:fullDiff()
       server:sendToClient(client, stateDiff)
     end,
@@ -107,15 +113,14 @@ function love.load()
 
   local sc = ServerController:new({ server = mainServer })
 
-  for _, b in ipairs(boots) do
-    local c = EventManager:new({
-      controller = sc,
-    })
-    c:addObjects(table.unpack(b()))
-    c:startDiff()
-    mainServer:addListener(ServerListener:new({ eventManager = c }))
-    table.insert(contexts, c)
-  end
+  local c = EventManager:new({
+    controller = sc,
+  })
+
+  c:addObjects(table.unpack(objects))
+  c:startDiff()
+  mainServer:addListener(ServerListener:new({ eventManager = c }))
+  table.insert(contexts, c)
 
   contextIndex = 1
   pause = false

@@ -62,7 +62,7 @@ function love.load()
   local demo = require("demo")
   table.insert(boots, demo)
 
-  local kc = KeyboardController:new()
+  local kc = KeyboardController:new({ channel = "boy1" })
   local kc2 = KeyboardController:new({ channel = "boy2", map = defaultKeyMaps[2] })
   local dc = DispatchController:new()
   dc:addController(kc):addController(kc2)

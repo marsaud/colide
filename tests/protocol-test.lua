@@ -13,6 +13,9 @@ local data = {
   { "foo bar baz" },
   { "foo bar baz", " " },
   { "foo bar baz", "b" },
+  { "aa%bb|cc$dd", "%" },
+  { "aa%bb|cc$dd", "|" },
+  { "aa%bb|cc$dd", "$" },
 }
 
 local run = function()

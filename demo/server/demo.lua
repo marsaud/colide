@@ -1,3 +1,4 @@
+local L = require("lib")
 local C = require("Const")
 local COLOR, MOVE = C.COLOR, C.MOVE
 local AGameUIObject = require("AGameUIObject").AGameUIObject
@@ -164,39 +165,43 @@ local function demo()
 
   local EXAMPLE_KEY = "abcdef"
 
-  local boy = PusherBoy:new({
-    _KEY_ = KEY.BOY,
-    id = "boy",
-    x = 200,
-    y = 50,
-    w = 60,
-    h = 92,
-    speed = 120,
-    vector = moveVectors[MOVE.NONE]:copy(),
-    _getData = function(self, key)
-      if key ~= EXAMPLE_KEY then
-        error("UNKNOWN DATA KEY")
-      end
-      return self:c().x .. "," .. self:c().y
-    end,
-    _getKeys = function(self)
-      return { EXAMPLE_KEY }
-    end,
-  }, IADataBroadcaster)
+  local factories = {}
+
+  factories[KEY.BOY] = function(postfix)
+    if not L.x(postfix) then
+      postfix = ""
+    end
+    return PusherBoy:new({
+      _KEY_ = KEY.BOY,
+      id = "boy",
+      channel = "boy1" .. postfix,
+      x = 200,
+      y = 50,
+      w = 60,
+      h = 92,
+      speed = 120,
+      vector = moveVectors[MOVE.NONE]:copy(),
+    })
+  end
 
   -- boy:whiteList({ "blue" })
 
-  local boy2 = PusherBoy:new({
-    _KEY_ = KEY.BOY2,
-    id = "boy2",
-    channel = "boy2",
-    x = 400,
-    y = 150,
-    w = 60,
-    h = 92,
-    speed = 120,
-    vector = moveVectors[MOVE.NONE]:copy(),
-  })
+  factories[KEY.BOY2] = function(postfix)
+    if not L.x(postfix) then
+      postfix = ""
+    end
+    return PusherBoy:new({
+      _KEY_ = KEY.BOY,
+      id = "boy",
+      channel = "boy2" .. postfix,
+      x = 400,
+      y = 150,
+      w = 60,
+      h = 92,
+      speed = 120,
+      vector = moveVectors[MOVE.NONE]:copy(),
+    })
+  end
 
   local textBlock = SmallTextBlock:new({
     _getKeys = function(self)
@@ -210,8 +215,8 @@ local function demo()
     end,
   }, IADataListener)
 
-  dataManager:register(boy)
-  dataManager:subscribe(textBlock)
+  -- dataManager:register(boy)
+  -- dataManager:subscribe(textBlock)
 
   local objects = {
     dataManager,
@@ -222,8 +227,8 @@ local function demo()
     rect5,
     rect6,
     rect7,
-    boy,
-    boy2,
+    -- boy,
+    -- boy2,
     textBlock,
     RectStatic:new({
       _KEY_ = KEY.WALL,
@@ -259,7 +264,7 @@ local function demo()
     }),
   }
 
-  return objects
+  return objects, factories
 end
 
 return demo

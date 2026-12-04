@@ -55,6 +55,7 @@ local STYLE = {
 local MESSAGE = {
   SEPARATOR = "%",
   VALUE_SEPARATOR = "|",
+  ID_SEPARATOR = "$",
 }
 
 return {
