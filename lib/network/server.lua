@@ -31,11 +31,8 @@ local Server = Class({
       self._port = self.port or PORT
       self.port = nil
       self._clients = {}
-      self._server = assert(socket.bind(self._host, self._port))
-      self._server:settimeout(0)
       self._running = false
       self._listeners = {}
-      self.print(string.format("Server listening on %s:%d", HOST, PORT))
       self._sendCount = 0
       self._recieveCount = 0
       self._ID = 0
@@ -87,6 +84,11 @@ local Server = Class({
     if self._verbose then
       print(...)
     end
+  end,
+
+  open = function(self)
+    self._server = assert(socket.bind(self._host, self._port))
+    self.print(string.format("Server listening on %s:%d", self._host, self._port))
   end,
 
   createClient = function(self, _socket)
@@ -245,6 +247,7 @@ local Server = Class({
       self:removeClient(client)
     end
     self._server:close()
+    self._server = nil
     self:stop()
     self:print("Server closed")
   end,

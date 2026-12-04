@@ -28,4 +28,5 @@ local server = Server:new({
   verbose = true,
 })
 
+server:open()
 server:start()

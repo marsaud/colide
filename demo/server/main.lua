@@ -128,6 +128,7 @@ function love.load()
 
   love.graphics.setLineWidth(1)
   love.graphics.setLineStyle("rough")
+  mainServer:open()
 end
 
 ---@diagnostic disable-next-line: duplicate-set-field
