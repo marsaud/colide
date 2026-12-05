@@ -101,14 +101,29 @@ function love.load()
         end
         self.__eventManager = self.eventManager
         self.eventManager = nil
+        self.__objectsByClientId = {}
       end,
     },
     [SERVER_EVENTS.CLIENT_CREATED] = function(self, server, client)
-      self.__eventManager:addObjects(factories[KEY.BOY](client.id), factories[KEY.BOY2](client.id))
+      local o1, o2 = self.__eventManager:addObjects(
+        factories[KEY.BOY](client.id),
+        factories[KEY.BOY2](client.id)
+      )
+      self.__objectsByClientId[client.id] = { o1, o2 }
       local stateDiff = self.__eventManager:fullDiff()
-      server:sendToClient(client, stateDiff)
+      if #stateDiff > 0 then
+        server:sendToClient(client, table.concat(stateDiff, MESSAGE.SEPARATOR))
+      end
     end,
-    [SERVER_EVENTS.CLIENT_REMOVED] = function() end,
+    [SERVER_EVENTS.CLIENT_REMOVED] = function(self, _, client)
+      local objs = self.__objectsByClientId[client.id]
+      if L.t(objs) then
+        for _, obj in ipairs(objs) do
+          self.__eventManager:delete(obj)
+        end
+        self.__objectsByClientId[client.id] = nil
+      end
+    end,
   })
 
   local sc = ServerController:new({ server = mainServer })
@@ -117,8 +132,8 @@ function love.load()
     controller = sc,
   })
 
-  c:addObjects(table.unpack(objects))
   c:startDiff()
+  c:addObjects(table.unpack(objects))
   mainServer:addListener(ServerListener:new({ eventManager = c }))
   table.insert(contexts, c)
 
@@ -139,8 +154,8 @@ function love.update(dt)
   end
   contexts[currentContextIndex]:tick(dt)
   local _, gameStateDiff = contexts[currentContextIndex]:flush()
-  if L.x(gameStateDiff) then
-    local ok, err = mainServer:broadCast(gameStateDiff)
+  if #gameStateDiff > 0 then
+    local ok, err = mainServer:broadCast(table.concat(gameStateDiff, MESSAGE.SEPARATOR))
     if not ok then
       error(err)
     end

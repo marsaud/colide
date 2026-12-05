@@ -22,6 +22,8 @@ local function _s(o, params)
   local keyMap, keyProtect, value = params.keyMap, params.keyProtect, params.value
   if L.n(o) then
     return o
+  elseif L.b(o) then
+    return o and "true" or "false"
   elseif L.s(o) then
     if keyProtect then
       return string.format("%q", o)

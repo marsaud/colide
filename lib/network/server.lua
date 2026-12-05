@@ -101,8 +101,6 @@ local Server = Class({
     }
     self._clients[_socket] = client
 
-    self:_event(SERVER_EVENTS.CLIENT_CREATED, client)
-
     if self._verbose then
       self:print("Client connected: " .. client.address)
       local count = 0
@@ -111,6 +109,8 @@ local Server = Class({
       end
       self:print("Connected clients: " .. count)
     end
+
+    self:_event(SERVER_EVENTS.CLIENT_CREATED, client)
 
     return client
   end,
@@ -121,10 +121,8 @@ local Server = Class({
     if _client and _client == client then
       _client.socket:close()
       self._clients[_client.socket] = nil
-
-      self:_event(SERVER_EVENTS.CLIENT_REMOVED, client)
-
       self:print("Client disconnected: " .. _client.address)
+      self:_event(SERVER_EVENTS.CLIENT_REMOVED, client)
     end
   end,
 
@@ -136,8 +134,9 @@ local Server = Class({
       self:removeClient(client)
       return false, err
     end
-    self:print("Sent to " ..
-      client.address .. " (" .. self:_sendCounter() .. "): " .. self:_strip(message))
+    self:print(
+      "Sent to " .. client.address .. " (" .. self:_sendCounter() .. "): " .. self:_strip(message)
+    )
     return true
   end,
 
@@ -198,11 +197,11 @@ local Server = Class({
 
             self:print(
               "Received from "
-              .. client.address
-              .. "("
-              .. self:_recieveCounter()
-              .. "): "
-              .. message
+                .. client.address
+                .. "("
+                .. self:_recieveCounter()
+                .. "): "
+                .. message
             )
             table.insert(messages, message)
           end

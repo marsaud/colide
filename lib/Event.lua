@@ -52,15 +52,19 @@ local EventManager = Class({
   end,
 
   fullDiff = function(self)
-    local stateDiff = {}
+    local _diff = {}
     for _, map in pairs(self.__objects) do
       for _, o in pairs(map) do
-        if L.x(o.serialize) then
-          table.insert(stateDiff, o:serialize())
+        if L.x(o.serialize) and not L.x(_diff[o]) then
+          _diff[o] = o:serialize()
         end
       end
     end
-    return table.concat(stateDiff, C.MESSAGE.SEPARATOR)
+    local diff = {}
+    for _, v in pairs(_diff) do
+      table.insert(diff, v)
+    end
+    return diff
   end,
 
   tick = function(self, dt, dry)
@@ -87,14 +91,12 @@ local EventManager = Class({
   end,
 
   flush = function(self)
-    local stateDiff
+    local stateDiff = {}
     if self.__diff then
-      local stateDiffMem = {}
       for o, _ in pairs(self.__diffs) do
-        table.insert(stateDiffMem, o:serialize())
+        table.insert(stateDiff, o:serialize())
         self.__diffs[o] = nil
       end
-      stateDiff = table.concat(stateDiffMem, C.MESSAGE.SEPARATOR)
     end
     self:purge()
     for _, f in pairs(self.__objects[EVENT.FLUSH]) do
@@ -132,6 +134,7 @@ local EventManager = Class({
       if L.x(o._uid_) then
         self.__objectIndex[o._uid_] = o
       end
+      self:registerDiff(o)
     else
       o.__EV_INDEX = nil
     end
@@ -160,7 +163,7 @@ local EventManager = Class({
         self:_addObjects(table.unpack(o._group))
       end
     end
-    return self
+    return ...
   end,
 
   _addObjects = function(self, ...)
@@ -248,7 +251,7 @@ local EventManager = Class({
       else
         error("Client Factory Failure 1")
       end
-    elseif _o._DEL_ then
+    elseif o._DEL_ then
       self:removeObjects(_o)
     else
       _o.h = o.h
@@ -265,6 +268,7 @@ local EventManager = Class({
     end
     o._DEL_ = true
     table.insert(self.__deleted, o)
+    self:registerDiff(o)
   end,
 
   purge = function(self)
@@ -288,6 +292,7 @@ local EventManager = Class({
       error("EventManager: unexpected object for diff register")
     end
     self.__diffs[o] = true
+    return self
   end,
 }, NotSerializable)
 

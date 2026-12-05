@@ -1,4 +1,7 @@
 return {
+  b = function(v)
+    return type(v) == "boolean"
+  end,
   f = function(v)
     return type(v) == "function"
   end,
