@@ -13,7 +13,7 @@ local Control = require("Control")
 local IControlMove = Control.IControlMove
 local IStateMove = require("State").IStateMove
 local Boy = require("Boy").Boy
-local SmallTextBlock = require("ui.SmallTextBlock").SmallTextBlock
+local TextBox = require("ui.TextBox").TextBox
 local Data = require("Data")
 local DataManager, IADataBroadcaster, IADataListener =
   Data.DataManager, Data.IADataBroadcaster, Data.IADataListener
@@ -209,7 +209,7 @@ local function demo()
     })
   end
 
-  local textBlock = SmallTextBlock:new({
+  local textBlock = TextBox:new({
     _getKeys = function(self)
       return { EXAMPLE_KEY }
     end,

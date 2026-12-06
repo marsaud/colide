@@ -6,11 +6,15 @@
 [x] Data Listeners and Broadcaster multikey and full autokey
 [x] Official destroy method in Hit API.
 [x] Rethink Move::initVector
+[x] Handle default control channel more privatly to avoid many const imports
 
-[ ] Abstract Hit health with a function
-[ ] "z-index" for control of drawing order
+[x] "z-index" for control of drawing order
+[x] Finish scroller
+
+[ ] UI: improve text box
+[ ] UI: box list (vert/horiz)
 
 [x] black/white list ids in object interractions (resolve)
+[ ] Abstract Hit health with a function
 [ ] black/white list ids in object interractions (hit)
 
-[x] Handle default control channel more privatly to avoid many const imports

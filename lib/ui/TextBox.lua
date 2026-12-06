@@ -6,9 +6,9 @@ local IADraw = Draw.IADraw
 local C = require("Const")
 local STYLE = C.STYLE
 
-local SmallTextBlock = Class({
+local TextBox = Class({
   __constructors = {
-    SmallTextBlock = function(self)
+    TextBox = function(self)
       if not L.x(self.x) then
         self.x = 0
       end
@@ -48,5 +48,5 @@ local SmallTextBlock = Class({
 }, IADraw)
 
 return {
-  SmallTextBlock = SmallTextBlock,
+  TextBox = TextBox,
 }

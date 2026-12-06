@@ -9,7 +9,7 @@ local Collide = require("Collide")
 local ICollideBlocker, ICollidePusher = Collide.ICollideBlocker, Collide.ICollidePusher
 local Control = require("Control")
 local IControlMove = Control.IControlMove
-local SmallTextBlock = require("ui.SmallTextBlock").SmallTextBlock
+local TextBox = require("ui.TextBox").TextBox
 local Data = require("Data")
 local DataManager, IADataBroadcaster, IADataListener =
   Data.DataManager, Data.IADataBroadcaster, Data.IADataListener
@@ -46,7 +46,7 @@ local function test()
     end,
   }, IADataBroadcaster)
 
-  local textBlock = SmallTextBlock:new({
+  local textBlock = TextBox:new({
     x = 500,
     y = 5,
     w = 200,
@@ -139,7 +139,7 @@ local function test()
     }, IADataBroadcaster)
     dataManager:register(r)
     table.insert(objects, r)
-    local tb = SmallTextBlock:new({
+    local tb = TextBox:new({
       x = 100 + i * 100,
       y = 5,
       w = 105,

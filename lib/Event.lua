@@ -12,6 +12,8 @@ local Coord = require("Couple").Coord
 local eventId = 0
 local eventCount = 0
 
+local next = next -- perf hack
+
 local getEventId = function(id)
   if id == nil then
     eventId = eventId + 1
@@ -106,7 +108,7 @@ local EventManager = Class({
   end,
 
   draw = function(self)
-    for _, d in pairs(self.__objects[EVENT.DRAW]) do
+    for _, d in ipairs(self.__drawables or {}) do
       d:draw()
     end
     return self
@@ -114,6 +116,20 @@ local EventManager = Class({
 
   getObjects = function(self)
     return self.__objects
+  end,
+
+  _resetDrawables = function(self)
+    if next(self.__objects[EVENT.DRAW]) ~= nil then
+      self.__drawables = {}
+      for _, _o in pairs(self.__objects[EVENT.DRAW]) do
+        table.insert(self.__drawables, _o)
+      end
+      table.sort(self.__drawables, function(o1, o2)
+        return (o1.z or 0) < (o2.z or 0)
+      end)
+    else
+      self.__drawables = {}
+    end
   end,
 
   _insert = function(self, o)
@@ -163,6 +179,7 @@ local EventManager = Class({
         self:_addObjects(table.unpack(o._group))
       end
     end
+    self:_resetDrawables()
     return ...
   end,
 
@@ -183,6 +200,7 @@ local EventManager = Class({
         self:_remove(v)
       end
     end
+    self:_resetDrawables()
     return self
   end,
 

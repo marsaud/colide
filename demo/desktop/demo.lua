@@ -13,7 +13,8 @@ local Control = require("Control")
 local IControlMove = Control.IControlMove
 local IStateMove = require("State").IStateMove
 local Boy = require("Boy").Boy
-local SmallTextBlock = require("ui.SmallTextBlock").SmallTextBlock
+local TextBox = require("ui.TextBox").TextBox
+local Scroller = require("ui.Scroller").Scroller
 local Data = require("Data")
 local DataManager, IADataBroadcaster, IADataListener =
   Data.DataManager, Data.IADataBroadcaster, Data.IADataListener
@@ -96,6 +97,7 @@ local function demo()
     speed = 50,
     vector = moveVectors[MOVE.NONE]:copy(),
     color = COLOR.GREEN,
+    z = 50,
   })
 
   local rect3 = Rect1DY:new({
@@ -107,6 +109,7 @@ local function demo()
     speed = 40,
     vector = moveVectors[MOVE.NONE]:copy(),
     color = COLOR.BLUE,
+    z = 50,
   })
   -- rect3:whiteList({ "boy" })
 
@@ -119,6 +122,7 @@ local function demo()
     speed = 90,
     vector = moveVectors[MOVE.NONE]:copy(),
     color = COLOR.MAGENTA,
+    z = 50,
   })
 
   local rect5 = Rect2D:new({
@@ -130,6 +134,7 @@ local function demo()
     speed = 110,
     vector = moveVectors[MOVE.NONE]:copy(),
     color = COLOR.YELLOW,
+    z = 50,
   }, AutoMove, IStateMove)
 
   local rect6 = RectStatic:new({
@@ -141,6 +146,7 @@ local function demo()
     speed = 110,
     vector = moveVectors[MOVE.NONE]:copy(),
     color = COLOR.CYAN,
+    z = 50,
   })
 
   local rect7 = Rect2D:new({
@@ -152,6 +158,7 @@ local function demo()
     speed = 240,
     vector = moveVectors[MOVE.NONE]:copy(),
     color = COLOR.ORANGE,
+    z = 50,
   }, AutoBounce, IStateMove)
 
   local EXAMPLE_KEY = "abcdef"
@@ -173,6 +180,7 @@ local function demo()
     _getKeys = function(self)
       return { EXAMPLE_KEY }
     end,
+    z = 100,
   }, IADataBroadcaster)
 
   -- boy:whiteList({ "blue" })
@@ -186,9 +194,10 @@ local function demo()
     h = 92,
     speed = 120,
     vector = moveVectors[MOVE.NONE]:copy(),
+    z = 100,
   })
 
-  local textBlock = SmallTextBlock:new({
+  local textBlock = TextBox:new({
     _getKeys = function(self)
       return { EXAMPLE_KEY }
     end,
@@ -198,6 +207,7 @@ local function demo()
       end
       self:print(value)
     end,
+    z = 30,
   }, IADataListener)
 
   dataManager:register(boy)
@@ -221,6 +231,7 @@ local function demo()
       y = 0,
       w = 800,
       h = 3,
+      z = 10,
     }),
     RectStatic:new({
       id = "wall",
@@ -228,6 +239,7 @@ local function demo()
       y = 3,
       w = 3,
       h = 594,
+      z = 10,
     }),
     RectStatic:new({
       id = "wall",
@@ -235,6 +247,7 @@ local function demo()
       y = 3,
       w = 3,
       h = 594,
+      z = 10,
     }),
     RectStatic:new({
       id = "wall",
@@ -242,6 +255,16 @@ local function demo()
       y = 597,
       w = 800,
       h = 3,
+      z = 10,
+    }),
+    Scroller:new({
+      path = "assets/2D_starfield_1.png",
+      x = 0,
+      y = 0,
+      w = 800,
+      h = 600,
+      hSpeed = 60,
+      vSpeed = 60,
     }),
   }
 
