@@ -186,7 +186,7 @@ local IAControl = {
 local IControlMove = {
   _control = function(self, ctrl, dt)
     if self.move then
-      return self:move(0, ctrl, dt)
+      return self:move(nil, ctrl, dt)
     else
       return false
     end

@@ -40,7 +40,6 @@ local function debug(...)
   refMemory = {}
   local r = _debug("", ...)
   print(r)
-  print()
 end
 
 return {

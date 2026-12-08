@@ -25,6 +25,45 @@ local IACollide = {
   _isTop = function(self, o)
     return (self:d().y + self.h) <= o:d().y
   end,
+  _wasRight = function(self, o)
+    return self:c().x >= (o:d().x + o.w)
+  end,
+  _wasLeft = function(self, o)
+    return (self:c().x + self.w) <= o:d().x
+  end,
+  _wasUnder = function(self, o)
+    return self:c().y >= (o:d().y + o.h)
+  end,
+  _wasTop = function(self, o)
+    return (self:c().y + self.h) <= o:d().y
+  end,
+  _isPassingX = function(self, o)
+    return (self:_isRight(o) and self:_wasLeft(o)) or (self:_isLeft(o) and self:_wasRight(o))
+  end,
+  _isCrossingX = function(self, o)
+    return (not self:_isTop(o) and not self:_isUnder(o)) and self:_isPassingX(o)
+  end,
+  _isPassingY = function(self, o)
+    return (self:_isTop(o) and self:_wasUnder(o)) or (self:_isUnder(o) and self:_wasTop(o))
+  end,
+  _isCrossingY = function(self, o)
+    return (not self:_isRight(o) and not self:_isLeft(o)) and self:_isPassingY(o)
+  end,
+  _mayCross = function(self, o)
+    return self:_isPassingX(o) and self:_isPassingY(o)
+  end,
+  _isFromLeft = function(self, o)
+    return self:c().x + self.w / 2 <= o:d().x + o.w / 2
+  end,
+  _isFromRight = function(self, o)
+    return self:c().x + self.w / 2 > o:d().x + o.w / 2
+  end,
+  _isFromTop = function(self, o)
+    return self:c().y + self.h / 2 <= o:d().y + o.h / 2
+  end,
+  _isFromUnder = function(self, o)
+    return self:c().y + self.h > o:d().y + o.h / 2
+  end,
 
   whiteList = function(self, list)
     if list ~= nil then
@@ -70,17 +109,17 @@ local IACollide = {
         end
       end
     end
-    skip = skip or o:_isRight(self)
-    skip = skip or o:_isLeft(self)
-    skip = skip or o:_isUnder(self)
-    skip = skip or o:_isTop(self)
+    skip = skip or (o:_isRight(self) and not o:_isPassingX(self))
+    skip = skip or (o:_isLeft(self) and not o:_isPassingX(self))
+    skip = skip or (o:_isUnder(self) and not o:_isPassingY(self))
+    skip = skip or (o:_isTop(self) and not o:_isPassingY(self))
     if not skip then
       effect = o:_resolve(id, self, ...)
     end
     return effect
   end,
 
-  blockX = function(self, id, by, prevPusher, ...)
+  blockedX = function(self, id, by, prevPusher, ...)
     local x
     if self:v().x > 0 then
       x = by:d().x - self.w
@@ -90,13 +129,13 @@ local IACollide = {
     self:v(Vector:new({ x = 0, y = self:v().y }), true)
     self:d(Coord:new({ x = x, y = self:d().y }), true)
     if prevPusher then
-      return prevPusher:blockX(id, self, ...)
+      return prevPusher:blockedX(id, self, ...)
     else
       return true
     end
   end,
 
-  blockY = function(self, id, by, prevPusher, ...)
+  blockedY = function(self, id, by, prevPusher, ...)
     local y
     if self:v().y > 0 then
       y = by:d().y - self.h
@@ -106,13 +145,13 @@ local IACollide = {
     self:v(Vector:new({ x = self:v().x, y = 0 }), true)
     self:d(Coord:new({ x = self:d().x, y = y }), true)
     if prevPusher then
-      return prevPusher:blockY(id, self, ...)
+      return prevPusher:blockedY(id, self, ...)
     else
       return true
     end
   end,
 
-  pushX = function(self, id, by, ...)
+  pushedX = function(self, id, by, ...)
     local force = self.group and self.group ~= by.group
     self:v(Vector:new({ x = by:v().x, y = self:v().y }), force)
     -- penetration
@@ -130,7 +169,7 @@ local IACollide = {
     end
   end,
 
-  pushY = function(self, id, by, ...)
+  pushedY = function(self, id, by, ...)
     local force = self.group and self.group ~= by.group
     self:v(Vector:new({ x = self:v().x, y = by:v().y }), force)
     -- penetration
@@ -149,25 +188,25 @@ local IACollide = {
   end,
 }
 
-local _blockPushX = function(self, id, by, ...)
-  return by:blockX(id, self, ...)
+local _blockPushedX = function(self, id, by, ...)
+  return by:blockedX(id, self, ...)
 end
 
-local _blockPushY = function(self, id, by, ...)
-  return by:blockY(id, self, ...)
+local _blockPushedY = function(self, id, by, ...)
+  return by:blockedY(id, self, ...)
 end
 
 local ICollideBlocker = {
-  pushX = _blockPushX,
-  pushY = _blockPushY,
+  pushedX = _blockPushedX,
+  pushedY = _blockPushedY,
 }
 
 local ICollideBlockerX = {
-  pushX = _blockPushX,
+  pushedX = _blockPushedX,
 }
 
 local ICollideBlockerY = {
-  pushY = _blockPushY,
+  pushedY = _blockPushedY,
 }
 
 local ICollidePusher = {
@@ -178,15 +217,18 @@ local ICollidePusher = {
     local effectX = false
     local effectY = false
     if
-      (not o:_isTop(self) and not o:_isUnder(self))
-      and (
-        (
-          self:v().x > 0 -- moving right
-          and self:d().x + self.w / 2 <= o:d().x + o.w / 2 -- from the left
-        )
-        or (
-          self:v().x < 0 -- moving left
-          and self:d().x + self.w / 2 > o:d().x + o.w / 2 -- from the right
+      self:_isCrossingX(o)
+      or (
+        (not o:_isTop(self) and not o:_isUnder(self))
+        and (
+          (
+            self:v().x > 0 -- moving right
+            and self:_isFromLeft(o)
+          )
+          or (
+            self:v().x < 0 -- moving left
+            and self:_isFromRight(o)
+          )
         )
       )
     then
@@ -194,15 +236,18 @@ local ICollidePusher = {
     end
 
     if
-      (not o:_isRight(self) and not o:_isLeft(self))
-      and (
-        (
-          self:v().y > 0 -- moving down
-          and self:d().y + self.h / 2 <= o:d().y + o.h / 2 -- from top
-        )
-        or (
-          self:v().y < 0 -- moving up
-          and self:d().y + self.h > o:d().y + o.h / 2 -- from under
+      self:_isCrossingY(o)
+      or (
+        (not o:_isRight(self) and not o:_isLeft(self))
+        and (
+          (
+            self:v().y > 0 -- moving down
+            and self:_isFromTop(o)
+          )
+          or (
+            self:v().y < 0 -- moving up
+            and self:_isFromUnder(o)
+          )
         )
       )
     then
@@ -242,7 +287,7 @@ local ICollidePusher = {
           })
         )
       end
-      effect = o:pushX(id, self, ...) or effect
+      effect = o:pushedX(id, self, ...) or effect
     end
     if effectY then
       if self.__eventManager then
@@ -267,7 +312,7 @@ local ICollidePusher = {
           })
         )
       end
-      effect = o:pushY(id, self, ...) or effect
+      effect = o:pushedY(id, self, ...) or effect
     end
     return effect
   end,

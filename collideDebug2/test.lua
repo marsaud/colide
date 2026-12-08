@@ -26,38 +26,38 @@ local function test()
   local RectStatic = AGameUIObject:extend(ICollideBlocker, IRectFill)
 
   local objects = {
-    RectStatic:new({
-      id = "ceil",
-      x = 0,
-      y = 50,
-      w = 800,
-      h = 5,
-      color = COLOR.BLUE,
-    }),
+    -- RectStatic:new({
+    --   id = "ceil",
+    --   x = 0,
+    --   y = 50,
+    --   w = 800,
+    --   h = 5,
+    --   color = COLOR.BLUE,
+    -- }),
     RectStatic:new({
       id = "left",
       x = 0,
-      y = 55,
+      y = 0,
       w = 200,
-      h = 540,
+      h = 600,
       color = COLOR.BLUE,
     }),
     RectStatic:new({
       id = "right",
       x = 600,
-      y = 55,
+      y = 0,
       w = 200,
-      h = 540,
+      h = 600,
       color = COLOR.BLUE,
     }),
-    RectStatic:new({
-      id = "floor",
-      x = 0,
-      y = 595,
-      w = 800,
-      h = 5,
-      color = COLOR.BLUE,
-    }),
+    -- RectStatic:new({
+    --   id = "floor",
+    --   x = 0,
+    --   y = 595,
+    --   w = 800,
+    --   h = 5,
+    --   color = COLOR.BLUE,
+    -- }),
     RectStatic:new({
       id = "wall",
       x = 398,
@@ -98,12 +98,12 @@ local function test()
     table.insert(
       objects,
       Rect2D:new({
-        id = "bouncer",
+        id = "bouncer" .. y,
         x = 250,
         y = y,
         w = 5,
         h = 5,
-        speed = 50 + 8 * y,
+        speed = 50 + y,
         vector = moveVectors[MOVE.NONE]:copy(),
         color = COLOR.ORANGE,
         z = 50,
