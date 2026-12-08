@@ -18,3 +18,5 @@
 [ ] Abstract Hit health with a function
 [ ] black/white list ids in object interractions (hit)
 
+[ ] Improve collision by before/after comparisons to avoid full crossings
+

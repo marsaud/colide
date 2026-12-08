@@ -19,6 +19,9 @@ local Data = require("Data")
 local DataManager, IADataBroadcaster, IADataListener =
   Data.DataManager, Data.IADataBroadcaster, Data.IADataListener
 
+local source = debug.getinfo(1, "S").source
+local dir = source:match("^@(.*/)") or ""
+
 local function demo()
   local Rect2D = AGameUIObject:extend(ICollidePusher, IRectLine)
   local RectPassive = AGameUIObject:extend(ICollidePusher, IRectLine)
@@ -258,7 +261,7 @@ local function demo()
       z = 10,
     }),
     Scroller:new({
-      path = "assets/2D_starfield_1.png",
+      path = dir .. "assets/2D_starfield_1.png",
       x = 0,
       y = 0,
       w = 800,

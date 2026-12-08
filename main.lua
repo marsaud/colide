@@ -33,6 +33,9 @@ local pause
 function love.load()
   local boots = {}
 
+  local test2 = require("collideDebug2/test")
+  table.insert(boots, test2)
+
   local demo = require("demo")
   table.insert(boots, demo)
 
