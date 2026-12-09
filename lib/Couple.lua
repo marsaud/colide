@@ -34,7 +34,7 @@ coupleMetatable = {
     if type(d) ~= "number" then
       v, d = d, v
     end
-    if getmetatable(v) ~= Couple then
+    if getmetatable(v) ~= coupleMetatable then
       error("Type violation: Couple.__div takes (Couple, number) or (number, Couple)")
     else
       return Couple:new({

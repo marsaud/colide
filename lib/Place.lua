@@ -57,6 +57,54 @@ local IAPlace = {
   removeOrigin = function(self)
     self._origin = nil
   end,
+
+  dichotomyState = function(self)
+    return self.__dichotomy
+  end,
+
+  dichotomyStart = function(self)
+    if self.__dichotomy then
+      error("Dichotomy already started")
+    end
+    self.__bkD = self._d:copy()
+    self.__dichotomy = true
+    return self:dichotomyRear() or self:dichotomyAbort()
+  end,
+
+  dichotomyAbort = function(self)
+    if not self.__dichotomy then
+      error("No dichotomy to abort")
+    end
+    self._d = self.__bkD:copy()
+    self.__dichotomy = nil
+    self.__bkD = nil
+    return false
+  end,
+
+  dichotomyFront = function(self)
+    if not self.__dichotomy then
+      error("No dichotomy")
+    end
+    self._d = (self._d + self.__bkD) / 2
+    return math.abs(self.__bkD.x - self._d.x) > self.w
+      and math.abs(self.__bkD.y - self._d.y) > self.h
+  end,
+
+  dichotomyRear = function(self)
+    if not self.__dichotomy then
+      error("No dichotomy")
+    end
+    self._d = (self._c + self._d) / 2
+    return math.abs(self._c.x - self._d.x) > self.w and math.abs(self._c.y - self._d.y) > self.h
+  end,
+
+  dichotomyCommit = function(self)
+    if not self.__dichotomy then
+      error("No dichotomy to commit")
+    end
+    self.__dichotomy = nil
+    self.__bkD = nil
+  end,
 }
 
 return {

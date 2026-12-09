@@ -328,6 +328,32 @@ local ICollidePusher = {
       end
       effect = o:pushedY(id, self, ...) or effect
     end
+
+    if not effectX and not effectY then
+      if not self:dichotomyState() then
+        if self:_mayCross(o) then
+          if self:dichotomyStart() then
+            effect = self:_resolve(id, o, ...)
+            if effect then
+              self:dichotomyCommit()
+            else
+              self:dichotomyAbort()
+            end
+          end
+        end
+      else
+        if self:_mayCross(o) then
+          if self:dichotomyRear() then
+            effect = self:_resolve(id, o, ...)
+          end
+        else
+          if self:dichotomyFront() then
+            effect = self:_resolve(id, o, ...)
+          end
+        end
+      end
+    end
+
     return effect
   end,
 }
