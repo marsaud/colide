@@ -9,7 +9,7 @@ local CONTROL, EVENT, MOVE = C.CONTROL, C.EVENT, C.MOVE
 local Control = require("Control")
 local testControl = Control.testControl
 
-local _SPEEDMAP_ = { 1, 5, 10, 20, 40, 80, 160, 320 }
+local _SPEEDMAP_ = { 1, 5, 10, 15, 20, 25, 30, 35, 40 }
 local _SPEEDFACTOR_ = 1
 local speedFactor = function(rotate)
   if rotate then
