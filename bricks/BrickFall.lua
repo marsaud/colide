@@ -30,6 +30,10 @@ local BrickFallMove = {
       or who.id == GAME.ID.BOUND_CLOSE
       or by.id == GAME.ID.BAT
       or by.id == GAME.ID.BOUND_CLOSE
+      or who.id == GAME.ID.BOUND_OUT
+      or by.id == GAME.ID.BOUND_OUT
+      or who.id == GAME.ID.BRICKFALL
+      or by.id == GAME.ID.BRICKFALL
     then
       self.speed = 0
     end

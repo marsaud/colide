@@ -25,7 +25,7 @@ local function bricks()
     y = 580,
     w = 150,
     h = 10,
-    speed = 400,
+    speed = 500,
     vector = moveVectors[MOVE.NONE]:copy(),
     color = COLOR.CYAN,
   })
