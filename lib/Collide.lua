@@ -14,28 +14,28 @@ local IACollide = {
     end,
   },
   _isRightOut = function(self, o)
-    return self:d().x >= (o:d().x + o.w)
+    return self:d().x >= (o:c().x + o.w)
   end,
   _isLeftOut = function(self, o)
-    return (self:d().x + self.w) <= o:d().x
+    return (self:d().x + self.w) <= o:c().x
   end,
   _isUnderOut = function(self, o)
-    return self:d().y >= (o:d().y + o.h)
+    return self:d().y >= (o:c().y + o.h)
   end,
   _isTopOut = function(self, o)
-    return (self:d().y + self.h) <= o:d().y
+    return (self:d().y + self.h) <= o:c().y
   end,
   _wasRightOut = function(self, o)
-    return self:c().x >= (o:d().x + o.w)
+    return self:c().x >= (o:c().x + o.w)
   end,
   _wasLeftOut = function(self, o)
-    return (self:c().x + self.w) <= o:d().x
+    return (self:c().x + self.w) <= o:c().x
   end,
   _wasUnderOut = function(self, o)
-    return self:c().y >= (o:d().y + o.h)
+    return self:c().y >= (o:c().y + o.h)
   end,
   _wasTopOut = function(self, o)
-    return (self:c().y + self.h) <= o:d().y
+    return (self:c().y + self.h) <= o:c().y
   end,
   _isPassingX = function(self, o)
     return (self:_isRightOut(o) and self:_wasLeftOut(o))
@@ -55,16 +55,16 @@ local IACollide = {
     return self:_isPassingX(o) and self:_isPassingY(o)
   end,
   _isFromLeft = function(self, o)
-    return self:c().x + self.w / 2 <= o:d().x + o.w / 2
+    return self:c().x + self.w / 2 <= o:c().x + o.w / 2
   end,
   _isFromRight = function(self, o)
-    return self:c().x + self.w / 2 > o:d().x + o.w / 2
+    return self:c().x + self.w / 2 > o:c().x + o.w / 2
   end,
   _isFromTop = function(self, o)
-    return self:c().y + self.h / 2 <= o:d().y + o.h / 2
+    return self:c().y + self.h / 2 <= o:c().y + o.h / 2
   end,
   _isFromUnder = function(self, o)
-    return self:c().y + self.h > o:d().y + o.h / 2
+    return self:c().y + self.h > o:c().y + o.h / 2
   end,
 
   whiteList = function(self, list)
@@ -221,7 +221,7 @@ local ICollidePusher = {
     if
       self:_isCrossingX(o)
       or (
-        (not o:_isTopOut(self) and not o:_isUnderOut(self))
+        (not self:_isTopOut(o) and not self:_isUnderOut(o))
         and (
           (
             self:v().x > 0 -- moving right
@@ -240,7 +240,7 @@ local ICollidePusher = {
     if
       self:_isCrossingY(o)
       or (
-        (not o:_isRightOut(self) and not o:_isLeftOut(self))
+        (not self:_isRightOut(o) and not self:_isLeftOut(o))
         and (
           (
             self:v().y > 0 -- moving down
