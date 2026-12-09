@@ -55,15 +55,27 @@ local IACollide = {
     return self:_isPassingX(o) and self:_isPassingY(o)
   end,
   _isFromLeft = function(self, o)
-    return self:c().x + self.w / 2 <= o:c().x + o.w / 2
+    return self:d().x + self.w / 2 <= o:c().x + o.w / 2
   end,
   _isFromRight = function(self, o)
-    return self:c().x + self.w / 2 > o:c().x + o.w / 2
+    return self:d().x + self.w / 2 > o:c().x + o.w / 2
   end,
   _isFromTop = function(self, o)
-    return self:c().y + self.h / 2 <= o:c().y + o.h / 2
+    return self:d().y + self.h / 2 <= o:c().y + o.h / 2
   end,
   _isFromUnder = function(self, o)
+    return self:d().y + self.h > o:c().y + o.h / 2
+  end,
+  _wasFromLeft = function(self, o)
+    return self:c().x + self.w / 2 <= o:c().x + o.w / 2
+  end,
+  _wasFromRight = function(self, o)
+    return self:c().x + self.w / 2 > o:c().x + o.w / 2
+  end,
+  _wasFromTop = function(self, o)
+    return self:c().y + self.h / 2 <= o:c().y + o.h / 2
+  end,
+  _wasFromUnder = function(self, o)
     return self:c().y + self.h > o:c().y + o.h / 2
   end,
 
@@ -225,11 +237,11 @@ local ICollidePusher = {
         and (
           (
             self:v().x > 0 -- moving right
-            and self:_isFromLeft(o)
+            and self:_wasFromLeft(o)
           )
           or (
             self:v().x < 0 -- moving left
-            and self:_isFromRight(o)
+            and self:_wasFromRight(o)
           )
         )
       )
@@ -244,11 +256,11 @@ local ICollidePusher = {
         and (
           (
             self:v().y > 0 -- moving down
-            and self:_isFromTop(o)
+            and self:_wasFromTop(o)
           )
           or (
             self:v().y < 0 -- moving up
-            and self:_isFromUnder(o)
+            and self:_wasFromUnder(o)
           )
         )
       )
