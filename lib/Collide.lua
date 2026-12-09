@@ -38,15 +38,15 @@ local IACollide = {
     return (self:c().y + self.h) <= o:c().y
   end,
   _isPassingX = function(self, o)
-    return (self:_isRightOut(o) and self:_wasLeftOut(o))
-      or (self:_isLeftOut(o) and self:_wasRightOut(o))
+    return (self:_wasFromRight(o) and self:_isFromLeft(o))
+      or (self:_wasFromLeft(o) and self:_isFromRight(o))
   end,
   _isCrossingX = function(self, o)
     return (not self:_isTopOut(o) and not self:_isUnderOut(o)) and self:_isPassingX(o)
   end,
   _isPassingY = function(self, o)
-    return (self:_isTopOut(o) and self:_wasUnderOut(o))
-      or (self:_isUnderOut(o) and self:_wasTopOut(o))
+    return (self:_wasFromTop(o) and self:_isFromUnder(o))
+      or (self:_wasFromUnder(o) and self:_isFromTop(o))
   end,
   _isCrossingY = function(self, o)
     return (not self:_isRightOut(o) and not self:_isLeftOut(o)) and self:_isPassingY(o)
