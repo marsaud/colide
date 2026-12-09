@@ -12,28 +12,15 @@ local ICollideBlocker, ICollidePusher = Collide.ICollideBlocker, Collide.ICollid
 local Control = require("Control")
 local IControlMove = Control.IControlMove
 local IStateMove = require("State").IStateMove
-local TextBox = require("ui.TextBox").TextBox
-local Data = require("Data")
-local DataManager, IADataBroadcaster, IADataListener =
-  Data.DataManager, Data.IADataBroadcaster, Data.IADataListener
 
 local function test()
   love.graphics.setLineWidth(1)
   love.graphics.setLineStyle("rough")
 
-  local Rect2D = AGameUIObject:extend(IControlMove, IMove, ICollidePusher, IRectLine)
-  local RectPassive = AGameUIObject:extend(ICollidePusher, IRectLine)
+  local Rect2D = AGameUIObject:extend(ICollidePusher, IRectLine)
   local RectStatic = AGameUIObject:extend(ICollideBlocker, IRectFill)
 
   local objects = {
-    -- RectStatic:new({
-    --   id = "ceil",
-    --   x = 0,
-    --   y = 50,
-    --   w = 800,
-    --   h = 5,
-    --   color = COLOR.BLUE,
-    -- }),
     RectStatic:new({
       id = "left",
       x = 0,
@@ -50,14 +37,6 @@ local function test()
       h = 600,
       color = COLOR.BLUE,
     }),
-    -- RectStatic:new({
-    --   id = "floor",
-    --   x = 0,
-    --   y = 595,
-    --   w = 800,
-    --   h = 5,
-    --   color = COLOR.BLUE,
-    -- }),
     RectStatic:new({
       id = "wall",
       x = 398,
@@ -103,7 +82,7 @@ local function test()
         y = y,
         w = 5,
         h = 5,
-        speed = 50 + y,
+        speed = 50 + y * 4,
         vector = moveVectors[MOVE.NONE]:copy(),
         color = COLOR.ORANGE,
         z = 50,
