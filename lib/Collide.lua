@@ -13,41 +13,43 @@ local IACollide = {
       self.__blackList = {}
     end,
   },
-  _isRight = function(self, o)
+  _isRightOut = function(self, o)
     return self:d().x >= (o:d().x + o.w)
   end,
-  _isLeft = function(self, o)
+  _isLeftOut = function(self, o)
     return (self:d().x + self.w) <= o:d().x
   end,
-  _isUnder = function(self, o)
+  _isUnderOut = function(self, o)
     return self:d().y >= (o:d().y + o.h)
   end,
-  _isTop = function(self, o)
+  _isTopOut = function(self, o)
     return (self:d().y + self.h) <= o:d().y
   end,
-  _wasRight = function(self, o)
+  _wasRightOut = function(self, o)
     return self:c().x >= (o:d().x + o.w)
   end,
-  _wasLeft = function(self, o)
+  _wasLeftOut = function(self, o)
     return (self:c().x + self.w) <= o:d().x
   end,
-  _wasUnder = function(self, o)
+  _wasUnderOut = function(self, o)
     return self:c().y >= (o:d().y + o.h)
   end,
-  _wasTop = function(self, o)
+  _wasTopOut = function(self, o)
     return (self:c().y + self.h) <= o:d().y
   end,
   _isPassingX = function(self, o)
-    return (self:_isRight(o) and self:_wasLeft(o)) or (self:_isLeft(o) and self:_wasRight(o))
+    return (self:_isRightOut(o) and self:_wasLeftOut(o))
+      or (self:_isLeftOut(o) and self:_wasRightOut(o))
   end,
   _isCrossingX = function(self, o)
-    return (not self:_isTop(o) and not self:_isUnder(o)) and self:_isPassingX(o)
+    return (not self:_isTopOut(o) and not self:_isUnderOut(o)) and self:_isPassingX(o)
   end,
   _isPassingY = function(self, o)
-    return (self:_isTop(o) and self:_wasUnder(o)) or (self:_isUnder(o) and self:_wasTop(o))
+    return (self:_isTopOut(o) and self:_wasUnderOut(o))
+      or (self:_isUnderOut(o) and self:_wasTopOut(o))
   end,
   _isCrossingY = function(self, o)
-    return (not self:_isRight(o) and not self:_isLeft(o)) and self:_isPassingY(o)
+    return (not self:_isRightOut(o) and not self:_isLeftOut(o)) and self:_isPassingY(o)
   end,
   _mayCross = function(self, o)
     return self:_isPassingX(o) and self:_isPassingY(o)
@@ -109,10 +111,10 @@ local IACollide = {
         end
       end
     end
-    skip = skip or (o:_isRight(self) and not o:_isPassingX(self))
-    skip = skip or (o:_isLeft(self) and not o:_isPassingX(self))
-    skip = skip or (o:_isUnder(self) and not o:_isPassingY(self))
-    skip = skip or (o:_isTop(self) and not o:_isPassingY(self))
+    skip = skip or (o:_isRightOut(self) and not o:_isPassingX(self))
+    skip = skip or (o:_isLeftOut(self) and not o:_isPassingX(self))
+    skip = skip or (o:_isUnderOut(self) and not o:_isPassingY(self))
+    skip = skip or (o:_isTopOut(self) and not o:_isPassingY(self))
     if not skip then
       effect = o:_resolve(id, self, ...)
     end
@@ -219,7 +221,7 @@ local ICollidePusher = {
     if
       self:_isCrossingX(o)
       or (
-        (not o:_isTop(self) and not o:_isUnder(self))
+        (not o:_isTopOut(self) and not o:_isUnderOut(self))
         and (
           (
             self:v().x > 0 -- moving right
@@ -238,7 +240,7 @@ local ICollidePusher = {
     if
       self:_isCrossingY(o)
       or (
-        (not o:_isRight(self) and not o:_isLeft(self))
+        (not o:_isRightOut(self) and not o:_isLeftOut(self))
         and (
           (
             self:v().y > 0 -- moving down
