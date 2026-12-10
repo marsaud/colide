@@ -37,6 +37,7 @@ local PluginManager = {
       self[mapName][id] = {}
     end
     table.insert(self[mapName][id], funcOrObj)
+    return self
   end,
 
   runPlugins = function(self, id, ...)

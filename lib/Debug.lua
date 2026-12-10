@@ -8,6 +8,8 @@ local function _debug(prefix, ...)
   for _, i in ipairs(arg) do
     if i == true or i == false or type(i) == "number" then
       i = tostring(i) .. " "
+    elseif type(i) == "string" then
+      i = '"' .. i .. '"'
     elseif type(i) == "function" then
       i = "function "
     elseif i.id then
