@@ -27,6 +27,7 @@ COLOR.DEFAULT = COLOR.WHITE
 local EVENT = {
   COMMIT = "commit",
   CONTROL = "control",
+  DATA = "write",
   DRAW = "draw",
   FLUSH = "flush",
   HIT = "hit",

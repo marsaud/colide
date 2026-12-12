@@ -152,6 +152,7 @@ local DataStore = Class({
     DataStore = function(self)
       self._init = false
       self._store = {}
+      self._keySet = {}
       if L.x(self.initial) then
         self:initialize(self.initial)
         self.initial = nil
@@ -163,7 +164,6 @@ local DataStore = Class({
     if self._init then
       error("Datastore already initialized.")
     end
-    self._keySet = {}
     for key, value in pairs(values) do
       self._keySet[key] = true
       self:_write(key, value)
@@ -171,12 +171,16 @@ local DataStore = Class({
     self._init = true
   end,
 
-  write = function(self, key, value)
+  addKey = function(self, key)
+    self._keySet[key] = true
+  end,
+
+  write = function(self, id, key, value)
     if not self._init then
       error("Datastore not initialized")
     end
     if not self._keySet[key] then
-      error("Unknown datastore key")
+      return false
     end
     return self:_write(key, value)
   end,
@@ -187,11 +191,19 @@ local DataStore = Class({
       self._diff = {}
     end
     table.insert(self._diff, key)
-    return self
+    return true
   end,
 
   read = function(self, key)
     return self._store[key]
+  end,
+
+  _getKeys = function(self)
+    return self._keySet
+  end,
+
+  _getData = function(self, key)
+    return self:read(key)
   end,
 }, IADataBroadcaster, IAState)
 

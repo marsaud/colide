@@ -15,8 +15,13 @@
 [ ] UI: box list (vert/horiz)
 
 [x] black/white list ids in object interractions (resolve)
+
+[ ] Split hit and collide resolution.
 [ ] Abstract Hit health with a function
 [ ] black/white list ids in object interractions (hit)
 
-[ ] Improve collision by before/after comparisons to avoid full crossings
+[x] Improve collision by before/after comparisons to avoid full crossings
+[ ] Try corner projection steeps to spare dichotomies
 
+[ ] Change envent manager into game engine
+[ ] Refactor engine factory handling
