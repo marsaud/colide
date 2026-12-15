@@ -4,6 +4,7 @@ local L = require("lib")
 local State = require("State")
 local IAState = State.IAState
 local NotSerializable = require("Serializable").NotSerializable
+-- local debug = require("Debug").debug
 
 local DataManager = Class({
   __constructors = {

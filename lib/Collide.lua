@@ -101,19 +101,18 @@ local IACollide = {
     return self
   end,
 
-  isWelcome = function(self, o)
+  isCollidableWith = function(self, o)
     if self.__blackList[o.id] == true then
       return false
     end
     return self.__whiteListN == 0 or self.__whiteList[o.id] == true
   end,
 
-  -- analyse how "o" will react on self on collision
   resolve = function(self, id, o, ...)
     local effect = false
     local skip = o == self
-    skip = skip or not o._resolve
-    skip = skip or not o:isWelcome(self) or not self:isWelcome(o)
+    skip = skip or not o._collide
+    skip = skip or not o:isCollidableWith(self) or not self:isCollidableWith(o)
     local previous = { ... }
     if not skip then
       for _, _o in ipairs(previous) do
@@ -128,7 +127,7 @@ local IACollide = {
     skip = skip or (o:_isUnderOut(self) and not o:_isPassingY(self))
     skip = skip or (o:_isTopOut(self) and not o:_isPassingY(self))
     if not skip then
-      effect = o:_resolve(id, self, ...)
+      effect = o:_collide(id, self, ...)
     end
     return effect
   end,
@@ -165,66 +164,39 @@ local IACollide = {
     end
   end,
 
-  pushedX = function(self, id, by, ...)
-    local force = self.group and self.group ~= by.group
-    self:v(Vector:new({ x = by:v().x, y = self:v().y }), force)
-    -- penetration
-    local _x
-    if by:v().x < 0 then -- moving left
-      _x = by:d().x - self.w
+  pushX = function(self, id, o, ...)
+    if self._pushX then
+      return self:_pushX(id, o, ...)
     else
-      _x = by:d().x + by.w
+      return false
     end
-    if _x ~= self:d().x then
-      self:d(Coord:new({ x = _x, y = self:d().y }), force)
-      return self:fireMove(id, by, ...)
+  end,
+
+  pushY = function(self, id, o, ...)
+    if self._pushY then
+      return self:_pushY(id, o, ...)
+    else
+      return false
+    end
+  end,
+
+  pushedX = function(self, id, by, ...)
+    if self._pushedX then
+      return self:_pushedX(id, by, ...)
     else
       return false
     end
   end,
 
   pushedY = function(self, id, by, ...)
-    local force = self.group and self.group ~= by.group
-    self:v(Vector:new({ x = self:v().x, y = by:v().y }), force)
-    -- penetration
-    local _y
-    if by:v().y < 0 then -- moving up
-      _y = by:d().y - self.h
-    else
-      _y = by:d().y + by.h
-    end
-    if _y ~= self:d().y then
-      self:d(Coord:new({ x = self:d().x, y = _y }), force)
-      return self:fireMove(id, by, ...)
+    if self._pushedY then
+      return self:_pushedY(id, by, ...)
     else
       return false
     end
   end,
-}
 
-local _blockPushedX = function(self, id, by, ...)
-  return by:blockedX(id, self, ...)
-end
-
-local _blockPushedY = function(self, id, by, ...)
-  return by:blockedY(id, self, ...)
-end
-
-local ICollideBlocker = {
-  pushedX = _blockPushedX,
-  pushedY = _blockPushedY,
-}
-
-local ICollideBlockerX = {
-  pushedX = _blockPushedX,
-}
-
-local ICollideBlockerY = {
-  pushedY = _blockPushedY,
-}
-
-local ICollidePusher = {
-  _resolve = function(self, id, o, ...)
+  _collide = function(self, id, o, ...)
     if o._group then
       return false
     end
@@ -235,14 +207,8 @@ local ICollidePusher = {
       or (
         (not self:_isTopOut(o) and not self:_isUnderOut(o))
         and (
-          (
-            self:v().x > 0 -- moving right
-            and self:_wasFromLeft(o)
-          )
-          or (
-            self:v().x < 0 -- moving left
-            and self:_wasFromRight(o)
-          )
+          (self:v().x > 0 and self:_wasFromLeft(o))
+          or (self:v().x < 0 and self:_wasFromRight(o))
         )
       )
     then
@@ -253,16 +219,7 @@ local ICollidePusher = {
       self:_isCrossingY(o)
       or (
         (not self:_isRightOut(o) and not self:_isLeftOut(o))
-        and (
-          (
-            self:v().y > 0 -- moving down
-            and self:_wasFromTop(o)
-          )
-          or (
-            self:v().y < 0 -- moving up
-            and self:_wasFromUnder(o)
-          )
-        )
+        and ((self:v().y > 0 and self:_wasFromTop(o)) or (self:v().y < 0 and self:_wasFromUnder(o)))
       )
     then
       effectY = true
@@ -333,7 +290,7 @@ local ICollidePusher = {
       if not self:dichotomyState() then
         if self:_mayCross(o) then
           if self:dichotomyStart() then
-            effect = self:_resolve(id, o, ...)
+            effect = self:_collide(id, o, ...)
             if effect then
               self:dichotomyCommit()
             else
@@ -344,17 +301,96 @@ local ICollidePusher = {
       else
         if self:_mayCross(o) then
           if self:dichotomyRear() then
-            effect = self:_resolve(id, o, ...)
+            effect = self:_collide(id, o, ...)
           end
         else
           if self:dichotomyFront() then
-            effect = self:_resolve(id, o, ...)
+            effect = self:_collide(id, o, ...)
           end
         end
       end
     end
 
     return effect
+  end,
+}
+
+local _moveWithPusherX = function(self, id, by, ...)
+  local force = self.group and self.group ~= by.group
+  self:v(Vector:new({ x = by:v().x, y = self:v().y }), force)
+  -- penetration
+  local _x
+  if by:v().x < 0 then -- moving left
+    _x = by:d().x - self.w
+  else
+    _x = by:d().x + by.w
+  end
+  if _x ~= self:d().x then
+    self:d(Coord:new({ x = _x, y = self:d().y }), force)
+    return self:fireMove(id, by, ...)
+  else
+    return false
+  end
+end
+
+local _moveWithPusherY = function(self, id, by, ...)
+  local force = self.group and self.group ~= by.group
+  self:v(Vector:new({ x = self:v().x, y = by:v().y }), force)
+  -- penetration
+  local _y
+  if by:v().y < 0 then -- moving up
+    _y = by:d().y - self.h
+  else
+    _y = by:d().y + by.h
+  end
+  if _y ~= self:d().y then
+    self:d(Coord:new({ x = self:d().x, y = _y }), force)
+    return self:fireMove(id, by, ...)
+  else
+    return false
+  end
+end
+
+local _blockPusherX = function(self, id, by, ...)
+  return by:blockedX(id, self, ...)
+end
+
+local _blockPusherY = function(self, id, by, ...)
+  return by:blockedY(id, self, ...)
+end
+
+local ICollideBlocker = {
+  _pushedX = _blockPusherX,
+  _pushedY = _blockPusherY,
+}
+
+local ICollideBlockerX = {
+  _pushedX = _blockPusherX,
+}
+
+local ICollideBlockerY = {
+  _pushedY = _blockPusherY,
+}
+
+local ICollidePushable = {
+  _pushedX = _moveWithPusherX,
+  _pushedY = _moveWithPusherY,
+}
+
+local ICollidePushableX = {
+  _pushedX = _moveWithPusherX,
+}
+
+local ICollidePushableY = {
+  _pushedY = _moveWithPusherY,
+}
+
+local ICollidePusher = {
+  _pushX = function(self, id, o, ...)
+    return o:_pushedX(id, self, ...)
+  end,
+  _pushY = function(self, id, o, ...)
+    return o:_pushedY(id, self, ...)
   end,
 }
 
@@ -366,5 +402,8 @@ return {
   ICollideBlockerX = ICollideBlockerX,
   ICollideBlockerY = ICollideBlockerY,
   ICollideNot = ICollideNot,
+  ICollidePushable = ICollidePushable,
+  ICollidePushableX = ICollidePushableX,
+  ICollidePushableY = ICollidePushableY,
   ICollidePusher = ICollidePusher,
 }

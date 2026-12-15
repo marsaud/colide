@@ -8,7 +8,8 @@ local IRectFill, IRectLine = Draw.IRectFill, Draw.IRectLine
 local Move = require("Move")
 local moveVectors, IMove, IMoveX, IMoveY = Move.moveVectors, Move.IMove, Move.IMoveX, Move.IMoveY
 local Collide = require("Collide")
-local ICollideBlocker, ICollidePusher = Collide.ICollideBlocker, Collide.ICollidePusher
+local ICollideBlocker, ICollidePusher, ICollidePushable =
+  Collide.ICollideBlocker, Collide.ICollidePusher, Collide.ICollidePushable
 local Control = require("Control")
 local IControlMove = Control.IControlMove
 local IStateMove = require("State").IStateMove
@@ -23,10 +24,12 @@ local source = debug.getinfo(1, "S").source
 local dir = source:match("^@(.*/)") or ""
 
 local function demo()
-  local Rect2D = AGameUIObject:extend(ICollidePusher, IRectLine)
-  local RectPassive = AGameUIObject:extend(ICollidePusher, IRectLine)
-  local Rect1DX = AGameUIObject:extend(IControlMove, IMoveX, ICollidePusher, IRectLine)
-  local Rect1DY = AGameUIObject:extend(IControlMove, IMoveY, ICollidePusher, IRectLine)
+  local Rect2D = AGameUIObject:extend(ICollidePushable, IRectLine)
+  local RectPassive = AGameUIObject:extend(ICollidePushable, IRectLine)
+  local Rect1DX =
+    AGameUIObject:extend(IControlMove, IMoveX, ICollidePushable, ICollidePusher, IRectLine)
+  local Rect1DY =
+    AGameUIObject:extend(IControlMove, IMoveY, ICollidePushable, ICollidePusher, IRectLine)
   local RectStatic = AGameUIObject:extend(ICollideBlocker, IRectFill)
   local PusherBoy = AGameUIObject:extend(IControlMove, IMove, ICollidePusher, Boy)
 
@@ -79,17 +82,6 @@ local function demo()
       return self.autoVector:copy()
     end,
   }
-
-  local rect1 = Rect2D:new({
-    id = "red",
-    x = 25,
-    y = 300,
-    w = 50,
-    h = 50,
-    speed = 120,
-    vector = moveVectors[MOVE.NONE]:copy(),
-    color = COLOR.RED,
-  })
 
   local rect2 = Rect1DX:new({
     id = "green",
