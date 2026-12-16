@@ -2,7 +2,9 @@ local GAME = require("bricks.GAME")
 
 local C = require("Const")
 local COLOR, MOVE = C.COLOR, C.MOVE
-local ICollidePusher = require("Collide").ICollidePusher
+local Collide = require("Collide")
+local ICollider, ICollidePushable, ICollidePusher =
+  Collide.ICollider, Collide.ICollidePushable, Collide.ICollidePusher
 local Draw = require("Draw")
 local IRectFill = Draw.IRectFill
 local moveVectors = require("Move").moveVectors
@@ -40,9 +42,10 @@ local BrickFallMove = {
   end,
 }
 
-local BrickFall = AGameUIObject:extend(BrickFallMove, ICollidePusher, IRectFill, {
-  color = COLOR.BLUE,
-})
+local BrickFall =
+  AGameUIObject:extend(BrickFallMove, ICollider, ICollidePushable, ICollidePusher, IRectFill, {
+    color = COLOR.BLUE,
+  })
 
 local BrickFallGenerator = {
   _destroy = function(self, _id, _who, _by, _vector)

@@ -6,7 +6,8 @@ local IRectFill, IRectLine = Draw.IRectFill, Draw.IRectLine
 local Move = require("Move")
 local moveVectors, IMove = Move.moveVectors, Move.IMove
 local Collide = require("Collide")
-local ICollideBlocker, ICollidePusher = Collide.ICollideBlocker, Collide.ICollidePusher
+local ICollider, ICollideBlocker, ICollidePushable, ICollidePusher =
+  Collide.ICollider, Collide.ICollideBlocker, Collide.ICollidePushable, Collide.ICollidePusher
 local Control = require("Control")
 local IControlMove = Control.IControlMove
 local TextBox = require("ui.TextBox").TextBox
@@ -18,8 +19,8 @@ local function test()
   love.graphics.setLineWidth(1)
   love.graphics.setLineStyle("rough")
 
-  local Rect2D = AGameUIObject:extend(IControlMove, IMove, ICollidePusher, IRectLine)
-  local RectPassive = AGameUIObject:extend(ICollidePusher, IRectLine)
+  local Rect2D = AGameUIObject:extend(IControlMove, IMove, ICollider, ICollidePusher, IRectLine)
+  local RectPassive = AGameUIObject:extend(ICollider, ICollidePusher, ICollidePushable, IRectLine)
   local RectStatic = AGameUIObject:extend(ICollideBlocker, IRectFill)
 
   local dataManager = DataManager:new()

@@ -8,7 +8,8 @@ local moveVectors, IMove = Move.moveVectors, Move.IMove
 local Couple = require("Couple")
 local Vector = Couple.Vector
 local Collide = require("Collide")
-local ICollideBlocker, ICollidePusher = Collide.ICollideBlocker, Collide.ICollidePusher
+local ICollider, ICollideBlocker, ICollidePushable, ICollidePusher =
+  Collide.ICollider, Collide.ICollideBlocker, Collide.ICollidePushable, Collide.ICollidePusher
 local Control = require("Control")
 local IControlMove = Control.IControlMove
 local IStateMove = require("State").IStateMove
@@ -17,7 +18,7 @@ local function test()
   love.graphics.setLineWidth(1)
   love.graphics.setLineStyle("rough")
 
-  local Rect2D = AGameUIObject:extend(ICollidePusher, IRectLine)
+  local Rect2D = AGameUIObject:extend(ICollider, ICollidePushable, ICollidePusher, IRectLine)
   local RectStatic = AGameUIObject:extend(ICollideBlocker, IRectFill)
 
   local objects = {

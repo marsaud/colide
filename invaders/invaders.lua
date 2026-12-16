@@ -1,5 +1,5 @@
 local Collide = require("Collide")
-local ICollideBlocker, ICollidePusher = Collide.ICollideBlocker, Collide.ICollidePusher
+local ICollider, ICollideBlocker = Collide.ICollider, Collide.ICollideBlocker
 local C = require("Const")
 local COLOR, CONTROL, MOVE = C.COLOR, C.CONTROL, C.MOVE
 local Control = require("Control")
@@ -69,7 +69,7 @@ local function invaders()
           _getDamage = function(_, _)
             return 100
           end,
-        }, IStateMove, ICollidePusher, IRectLine, Vessel):blackList({ "vessel" })
+        }, IStateMove, ICollider, IRectLine, Vessel):blackList({ "vessel" })
       )
     end
   end
@@ -81,7 +81,7 @@ local function invaders()
     _move = function(id, _, _, _)
       return moveVectors[MOVE.UP]
     end,
-  }, IStateMove, ICollidePusher)
+  }, IStateMove, ICollider)
 
   local shipFire = function(self, ctrl, dt)
     if testControl(ctrl, CONTROL.ACT1) then
@@ -107,7 +107,7 @@ local function invaders()
     end
   end
 
-  local Ship = AGameUIObject:extend(IControlMove, IMoveX, ICollidePusher)
+  local Ship = AGameUIObject:extend(IControlMove, IMoveX, ICollider)
   local ship = Ship:new({
     id = "ship",
     x = 400,

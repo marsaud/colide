@@ -1,7 +1,9 @@
 local GAME = require("bricks.GAME")
 
 local MOVE = require("Const").MOVE
-local ICollidePusher = require("Collide").ICollidePusher
+local Collide = require("Collide")
+local ICollider, ICollidePushable, ICollidePusher =
+  Collide.ICollider, Collide.ICollidePushable, Collide.ICollidePusher
 local Vector = require("Couple").Vector
 local IRectLine = require("Draw").IRectLine
 local IStateMove = require("State").IStateMove
@@ -35,7 +37,7 @@ local BallAutoBounce = {
   end,
 }
 
-local Ball = AGameUIObject:extend(IStateMove, BallAutoBounce, ICollidePusher, IRectLine, {
+local Ball = AGameUIObject:extend(IStateMove, BallAutoBounce, ICollider, IRectLine, {
   _getDamage = function(_, target)
     local damage = {
       [GAME.ID.BRICK] = GAME.HEALTH.BASE + 1,

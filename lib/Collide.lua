@@ -195,125 +195,122 @@ local IACollide = {
       return false
     end
   end,
+}
 
-  _collide = function(self, id, o, ...)
-    if o._group then
-      return false
+local _collide = function(self, id, o, ...)
+  if o._group then
+    return false
+  end
+  local effectX = false
+  local effectY = false
+  if
+    self:_isCrossingX(o)
+    or (
+      (not self:_isTopOut(o) and not self:_isUnderOut(o))
+      and ((self:v().x > 0 and self:_wasFromLeft(o)) or (self:v().x < 0 and self:_wasFromRight(o)))
+    )
+  then
+    effectX = true
+  end
+
+  if
+    self:_isCrossingY(o)
+    or (
+      (not self:_isRightOut(o) and not self:_isLeftOut(o))
+      and ((self:v().y > 0 and self:_wasFromTop(o)) or (self:v().y < 0 and self:_wasFromUnder(o)))
+    )
+  then
+    effectY = true
+  end
+
+  if effectX and effectY then
+    local intX = math.min(self:d().x + self.w - o:d().x, self.w, o.w, o:d().x + o.w - self:d().x)
+    local intY = math.min(self:d().y + self.h - o:d().y, self.h, o.h, o:d().y + o.h - self:d().y)
+    if intX > intY then
+      effectX = false
+    elseif intY > intX then
+      effectY = false
     end
-    local effectX = false
-    local effectY = false
-    if
-      self:_isCrossingX(o)
-      or (
-        (not self:_isTopOut(o) and not self:_isUnderOut(o))
-        and (
-          (self:v().x > 0 and self:_wasFromLeft(o))
-          or (self:v().x < 0 and self:_wasFromRight(o))
-        )
+  end
+  local effect = false
+  if effectX then
+    if self.__eventManager then
+      self.__eventManager:fire(
+        EVENT.HIT,
+        id,
+        self,
+        o,
+        Vector:new({
+          x = -math.sign(self:v().x),
+          y = 0,
+        })
       )
-    then
-      effectX = true
-    end
-
-    if
-      self:_isCrossingY(o)
-      or (
-        (not self:_isRightOut(o) and not self:_isLeftOut(o))
-        and ((self:v().y > 0 and self:_wasFromTop(o)) or (self:v().y < 0 and self:_wasFromUnder(o)))
+      self.__eventManager:fire(
+        EVENT.HIT,
+        id,
+        o,
+        self,
+        Vector:new({
+          x = math.sign(self:v().x),
+          y = 0,
+        })
       )
-    then
-      effectY = true
     end
+    effect = self:pushX(id, o, ...) or effect
+  end
+  if effectY then
+    if self.__eventManager then
+      self.__eventManager:fire(
+        EVENT.HIT,
+        id,
+        self,
+        o,
+        Vector:new({
+          x = 0,
+          y = -math.sign(self:v().y),
+        })
+      )
+      self.__eventManager:fire(
+        EVENT.HIT,
+        id,
+        o,
+        self,
+        Vector:new({
+          x = 0,
+          y = math.sign(self:v().y),
+        })
+      )
+    end
+    effect = self:pushY(id, o, ...) or effect
+  end
 
-    if effectX and effectY then
-      local intX = math.min(self:d().x + self.w - o:d().x, self.w, o.w, o:d().x + o.w - self:d().x)
-      local intY = math.min(self:d().y + self.h - o:d().y, self.h, o.h, o:d().y + o.h - self:d().y)
-      if intX > intY then
-        effectX = false
-      elseif intY > intX then
-        effectY = false
-      end
-    end
-    local effect = false
-    if effectX then
-      if self.__eventManager then
-        self.__eventManager:fire(
-          EVENT.HIT,
-          id,
-          self,
-          o,
-          Vector:new({
-            x = -math.sign(self:v().x),
-            y = 0,
-          })
-        )
-        self.__eventManager:fire(
-          EVENT.HIT,
-          id,
-          o,
-          self,
-          Vector:new({
-            x = math.sign(self:v().x),
-            y = 0,
-          })
-        )
-      end
-      effect = o:pushedX(id, self, ...) or effect
-    end
-    if effectY then
-      if self.__eventManager then
-        self.__eventManager:fire(
-          EVENT.HIT,
-          id,
-          self,
-          o,
-          Vector:new({
-            x = 0,
-            y = -math.sign(self:v().y),
-          })
-        )
-        self.__eventManager:fire(
-          EVENT.HIT,
-          id,
-          o,
-          self,
-          Vector:new({
-            x = 0,
-            y = math.sign(self:v().y),
-          })
-        )
-      end
-      effect = o:pushedY(id, self, ...) or effect
-    end
-
-    if not effectX and not effectY then
-      if not self:dichotomyState() then
-        if self:_mayCross(o) then
-          if self:dichotomyStart() then
-            effect = self:_collide(id, o, ...)
-            if effect then
-              self:dichotomyCommit()
-            else
-              self:dichotomyAbort()
-            end
+  if not effectX and not effectY then
+    if not self:dichotomyState() then
+      if self:_mayCross(o) then
+        if self:dichotomyStart() then
+          effect = self:_collide(id, o, ...)
+          if effect then
+            self:dichotomyCommit()
+          else
+            self:dichotomyAbort()
           end
+        end
+      end
+    else
+      if self:_mayCross(o) then
+        if self:dichotomyRear() then
+          effect = self:_collide(id, o, ...)
         end
       else
-        if self:_mayCross(o) then
-          if self:dichotomyRear() then
-            effect = self:_collide(id, o, ...)
-          end
-        else
-          if self:dichotomyFront() then
-            effect = self:_collide(id, o, ...)
-          end
+        if self:dichotomyFront() then
+          effect = self:_collide(id, o, ...)
         end
       end
     end
+  end
 
-    return effect
-  end,
-}
+  return effect
+end
 
 local _moveWithPusherX = function(self, id, by, ...)
   local force = self.group and self.group ~= by.group
@@ -387,21 +384,23 @@ local ICollidePushableY = {
 
 local ICollidePusher = {
   _pushX = function(self, id, o, ...)
-    return o:_pushedX(id, self, ...)
+    return o:pushedX(id, self, ...)
   end,
   _pushY = function(self, id, o, ...)
-    return o:_pushedY(id, self, ...)
+    return o:pushedY(id, self, ...)
   end,
 }
 
-local ICollideNot = {}
+local ICollider = {
+  _collide = _collide,
+}
 
 return {
   IACollide = IACollide,
+  ICollider = ICollider,
   ICollideBlocker = ICollideBlocker,
   ICollideBlockerX = ICollideBlockerX,
   ICollideBlockerY = ICollideBlockerY,
-  ICollideNot = ICollideNot,
   ICollidePushable = ICollidePushable,
   ICollidePushableX = ICollidePushableX,
   ICollidePushableY = ICollidePushableY,

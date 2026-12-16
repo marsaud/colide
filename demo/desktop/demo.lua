@@ -8,8 +8,8 @@ local IRectFill, IRectLine = Draw.IRectFill, Draw.IRectLine
 local Move = require("Move")
 local moveVectors, IMove, IMoveX, IMoveY = Move.moveVectors, Move.IMove, Move.IMoveX, Move.IMoveY
 local Collide = require("Collide")
-local ICollideBlocker, ICollidePusher, ICollidePushable =
-  Collide.ICollideBlocker, Collide.ICollidePusher, Collide.ICollidePushable
+local ICollider, ICollideBlocker, ICollidePusher, ICollidePushable =
+  Collide.ICollider, Collide.ICollideBlocker, Collide.ICollidePusher, Collide.ICollidePushable
 local Control = require("Control")
 local IControlMove = Control.IControlMove
 local IStateMove = require("State").IStateMove
@@ -24,14 +24,27 @@ local source = debug.getinfo(1, "S").source
 local dir = source:match("^@(.*/)") or ""
 
 local function demo()
-  local Rect2D = AGameUIObject:extend(ICollidePushable, IRectLine)
-  local RectPassive = AGameUIObject:extend(ICollidePushable, IRectLine)
-  local Rect1DX =
-    AGameUIObject:extend(IControlMove, IMoveX, ICollidePushable, ICollidePusher, IRectLine)
-  local Rect1DY =
-    AGameUIObject:extend(IControlMove, IMoveY, ICollidePushable, ICollidePusher, IRectLine)
+  local RectSoft = AGameUIObject:extend(ICollider, IRectLine)
+  local Rect2D = AGameUIObject:extend(ICollider, ICollidePushable, ICollidePusher, IRectLine)
+  local RectPassive = AGameUIObject:extend(ICollider, ICollidePushable, ICollidePusher, IRectLine)
+  local Rect1DX = AGameUIObject:extend(
+    IControlMove,
+    IMoveX,
+    ICollider,
+    ICollidePushable,
+    ICollidePusher,
+    IRectLine
+  )
+  local Rect1DY = AGameUIObject:extend(
+    IControlMove,
+    IMoveY,
+    ICollider,
+    ICollidePushable,
+    ICollidePusher,
+    IRectLine
+  )
   local RectStatic = AGameUIObject:extend(ICollideBlocker, IRectFill)
-  local PusherBoy = AGameUIObject:extend(IControlMove, IMove, ICollidePusher, Boy)
+  local PusherBoy = AGameUIObject:extend(IControlMove, IMove, ICollider, ICollidePusher, Boy)
 
   local dataManager = DataManager:new({ id = "DM" })
 
@@ -144,7 +157,7 @@ local function demo()
     z = 50,
   })
 
-  local rect7 = Rect2D:new({
+  local rect7 = RectSoft:new({
     id = "bouncer",
     x = 25,
     y = 400,

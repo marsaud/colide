@@ -33,12 +33,6 @@ local pause
 function love.load()
   local boots = {}
 
-  local test3 = require("collideDebug3/test")
-  table.insert(boots, test3)
-
-  local test2 = require("collideDebug2/test")
-  table.insert(boots, test2)
-
   local demo = require("demo")
   table.insert(boots, demo)
 
@@ -53,6 +47,12 @@ function love.load()
 
   local test = require("collideDebug/test")
   table.insert(boots, test)
+
+  local test3 = require("collideDebug3/test")
+  table.insert(boots, test3)
+
+  local test2 = require("collideDebug2/test")
+  table.insert(boots, test2)
 
   local kc = KeyboardController:new()
   local kc2 = KeyboardController:new({ channel = "boy2", map = defaultKeyMaps[2] })
