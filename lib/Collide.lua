@@ -313,11 +313,15 @@ local _collide = function(self, id, o, ...)
 end
 
 local _moveWithPusherX = function(self, id, by, ...)
+  if not by.pv then
+    return false
+  end
+  local vx = by:pv().x
   local force = self.group and self.group ~= by.group
-  self:v(Vector:new({ x = by:v().x, y = self:v().y }), force)
+  self:v(Vector:new({ x = vx, y = self:v().y }), force)
   -- penetration
   local _x
-  if by:v().x < 0 then -- moving left
+  if vx < 0 then -- moving left
     _x = by:d().x - self.w
   else
     _x = by:d().x + by.w
@@ -331,11 +335,15 @@ local _moveWithPusherX = function(self, id, by, ...)
 end
 
 local _moveWithPusherY = function(self, id, by, ...)
+  if not by.pv then
+    return false
+  end
+  local vy = by:pv().y
   local force = self.group and self.group ~= by.group
-  self:v(Vector:new({ x = self:v().x, y = by:v().y }), force)
+  self:v(Vector:new({ x = self:v().x, y = vy }), force)
   -- penetration
   local _y
-  if by:v().y < 0 then -- moving up
+  if vy < 0 then -- moving up
     _y = by:d().y - self.h
   else
     _y = by:d().y + by.h
@@ -382,7 +390,19 @@ local ICollidePushableY = {
   _pushedY = _moveWithPusherY,
 }
 
+local ICollideBlockable = {
+  _pushX = function(self, id, o, ...)
+    return o:pushedX(id, self, ...)
+  end,
+  _pushY = function(self, id, o, ...)
+    return o:pushedY(id, self, ...)
+  end,
+}
+
 local ICollidePusher = {
+  pv = function(self)
+    return self:v()
+  end,
   _pushX = function(self, id, o, ...)
     return o:pushedX(id, self, ...)
   end,
@@ -398,6 +418,7 @@ local ICollider = {
 return {
   IACollide = IACollide,
   ICollider = ICollider,
+  ICollideBlockable = ICollideBlockable,
   ICollideBlocker = ICollideBlocker,
   ICollideBlockerX = ICollideBlockerX,
   ICollideBlockerY = ICollideBlockerY,

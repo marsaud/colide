@@ -8,8 +8,12 @@ local IRectFill, IRectLine = Draw.IRectFill, Draw.IRectLine
 local Move = require("Move")
 local moveVectors, IMove, IMoveX, IMoveY = Move.moveVectors, Move.IMove, Move.IMoveX, Move.IMoveY
 local Collide = require("Collide")
-local ICollider, ICollideBlocker, ICollidePusher, ICollidePushable =
-  Collide.ICollider, Collide.ICollideBlocker, Collide.ICollidePusher, Collide.ICollidePushable
+local ICollider, ICollideBlockable, ICollideBlocker, ICollidePusher, ICollidePushable =
+  Collide.ICollider,
+  Collide.ICollideBlockable,
+  Collide.ICollideBlocker,
+  Collide.ICollidePusher,
+  Collide.ICollidePushable
 local Control = require("Control")
 local IControlMove = Control.IControlMove
 local IStateMove = require("State").IStateMove
@@ -24,7 +28,7 @@ local source = debug.getinfo(1, "S").source
 local dir = source:match("^@(.*/)") or ""
 
 local function demo()
-  local RectSoft = AGameUIObject:extend(ICollider, IRectLine)
+  local RectSoft = AGameUIObject:extend(ICollider, ICollideBlockable, IRectLine)
   local Rect2D = AGameUIObject:extend(ICollider, ICollidePushable, ICollidePusher, IRectLine)
   local RectPassive = AGameUIObject:extend(ICollider, ICollidePushable, ICollidePusher, IRectLine)
   local Rect1DX = AGameUIObject:extend(

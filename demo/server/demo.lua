@@ -9,7 +9,12 @@ local IRectFill, IRectLine = Draw.IRectFill, Draw.IRectLine
 local Move = require("Move")
 local moveVectors, IMove, IMoveX, IMoveY = Move.moveVectors, Move.IMove, Move.IMoveX, Move.IMoveY
 local Collide = require("Collide")
-local ICollideBlocker, ICollidePusher = Collide.ICollideBlocker, Collide.ICollidePusher
+local ICollider, ICollideBlockable, ICollideBlocker, ICollidePusher, ICollidePushable =
+  Collide.ICollider,
+  Collide.ICollideBlockable,
+  Collide.ICollideBlocker,
+  Collide.ICollidePusher,
+  Collide.ICollidePushable
 local Control = require("Control")
 local IControlMove = Control.IControlMove
 local IStateMove = require("State").IStateMove
@@ -21,12 +26,27 @@ local DataManager, IADataBroadcaster, IADataListener =
 local KEY = require("assets.MAP").KEY
 
 local function demo()
-  local Rect2D = AGameUIObject:extend(ICollidePusher, IRectLine)
-  local RectPassive = AGameUIObject:extend(ICollidePusher, IRectLine)
-  local Rect1DX = AGameUIObject:extend(IControlMove, IMoveX, ICollidePusher, IRectLine)
-  local Rect1DY = AGameUIObject:extend(IControlMove, IMoveY, ICollidePusher, IRectLine)
+  local RectSoft = AGameUIObject:extend(ICollider, ICollideBlockable, IRectLine)
+  local Rect2D = AGameUIObject:extend(ICollider, ICollidePushable, ICollidePusher, IRectLine)
+  local RectPassive = AGameUIObject:extend(ICollider, ICollidePushable, ICollidePusher, IRectLine)
+  local Rect1DX = AGameUIObject:extend(
+    IControlMove,
+    IMoveX,
+    ICollider,
+    ICollidePushable,
+    ICollidePusher,
+    IRectLine
+  )
+  local Rect1DY = AGameUIObject:extend(
+    IControlMove,
+    IMoveY,
+    ICollider,
+    ICollidePushable,
+    ICollidePusher,
+    IRectLine
+  )
   local RectStatic = AGameUIObject:extend(ICollideBlocker, IRectFill)
-  local PusherBoy = AGameUIObject:extend(IControlMove, IMove, ICollidePusher, Boy)
+  local PusherBoy = AGameUIObject:extend(IControlMove, IMove, ICollider, ICollidePusher, Boy)
 
   local dataManager = DataManager:new({ id = "DM" })
 
@@ -77,18 +97,6 @@ local function demo()
       return self.autoVector:copy()
     end,
   }
-
-  local rect1 = Rect2D:new({
-    _KEY_ = KEY.RECT1,
-    id = "red",
-    x = 25,
-    y = 300,
-    w = 50,
-    h = 50,
-    speed = 120,
-    vector = moveVectors[MOVE.NONE]:copy(),
-    color = COLOR.RED,
-  })
 
   local rect2 = Rect1DX:new({
     _KEY_ = KEY.RECT2,
@@ -151,7 +159,7 @@ local function demo()
     color = COLOR.CYAN,
   })
 
-  local rect7 = Rect2D:new({
+  local rect7 = RectSoft:new({
     _KEY_ = KEY.RECT7,
     id = "bouncer",
     x = 25,
@@ -220,15 +228,12 @@ local function demo()
 
   local objects = {
     dataManager,
-    -- rect1,
     rect2,
     rect3,
     rect4,
     rect5,
     rect6,
     rect7,
-    -- boy,
-    -- boy2,
     textBlock,
     RectStatic:new({
       _KEY_ = KEY.WALL,
