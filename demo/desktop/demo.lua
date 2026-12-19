@@ -21,8 +21,9 @@ local Boy = require("Boy").Boy
 local TextBox = require("ui.TextBox").TextBox
 local Scroller = require("ui.Scroller").Scroller
 local Data = require("Data")
-local DataManager, IADataBroadcaster, IADataListener =
-  Data.DataManager, Data.IADataBroadcaster, Data.IADataListener
+local DataManager, IADataBroadcaster, IADataListener, IAData =
+  Data.DataManager, Data.IADataBroadcaster, Data.IADataListener, Data.IAData
+local IEventCatcher = require("Event").IEventCatcher
 
 local source = debug.getinfo(1, "S").source
 local dir = source:match("^@(.*/)") or ""
@@ -49,8 +50,6 @@ local function demo()
   )
   local RectStatic = AGameUIObject:extend(ICollideBlocker, IRectFill)
   local PusherBoy = AGameUIObject:extend(IControlMove, IMove, ICollider, ICollidePusher, Boy)
-
-  local dataManager = DataManager:new({ id = "DM" })
 
   local AutoMove = {
     stateIndex = 1,
@@ -123,7 +122,6 @@ local function demo()
     color = COLOR.BLUE,
     z = 50,
   })
-  -- rect3:whiteList({ "boy" })
 
   local rect4 = RectPassive:new({
     id = "magenta",
@@ -173,8 +171,6 @@ local function demo()
     z = 50,
   }, AutoBounce, IStateMove)
 
-  local EXAMPLE_KEY = "abcdef"
-
   local boy = PusherBoy:new({
     id = "boy",
     x = 200,
@@ -183,19 +179,8 @@ local function demo()
     h = 92,
     speed = 120,
     vector = moveVectors[MOVE.NONE]:copy(),
-    _getData = function(self, key)
-      if key ~= EXAMPLE_KEY then
-        error("UNKNOWN DATA KEY")
-      end
-      return self:c().x .. "," .. self:c().y
-    end,
-    _getKeys = function(self)
-      return { EXAMPLE_KEY }
-    end,
     z = 100,
-  }, IADataBroadcaster)
-
-  -- boy:whiteList({ "blue" })
+  })
 
   local boy2 = PusherBoy:new({
     id = "boy2",
@@ -210,24 +195,15 @@ local function demo()
   })
 
   local textBlock = TextBox:new({
-    _getKeys = function(self)
-      return { EXAMPLE_KEY }
-    end,
-    _pushData = function(self, value, key)
-      if key ~= EXAMPLE_KEY then
-        error("UNKNOWN DATA KEY")
+    _data = function(self, _id, _o, key, value)
+      if key == "boy" then
+        self:print(value)
       end
-      self:print(value)
     end,
     z = 30,
-  }, IADataListener)
-
-  dataManager:register(boy)
-  dataManager:subscribe(textBlock)
+  }, IAData, IEventCatcher)
 
   local objects = {
-    dataManager,
-    -- rect1,
     rect2,
     rect3,
     rect4,

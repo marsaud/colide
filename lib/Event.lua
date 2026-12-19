@@ -232,7 +232,6 @@ local EventManager = Class({
 
   fire = function(self, e, id, o, ...)
     id = getEventId(id)
-    -- debug('IN', id, e, o, ...)
     local effect = false
     if e == EVENT.MOVE and o and o._group then
       for _, go in ipairs(o._group) do
@@ -251,7 +250,6 @@ local EventManager = Class({
     if e == EVENT.MOVE and not o.group and #{ o, ... } <= 1 then
       self:fire(EVENT.COMMIT, id)
     end
-    -- debug('OUT', id, e, o, ...)
     return effect
   end,
 
@@ -329,7 +327,6 @@ local IEventCatcher = {
     if not self[e] then
       return false
     end
-    -- debug('CATCH', id, self, e, ...)
     return self[e](self, id, ...)
   end,
 }

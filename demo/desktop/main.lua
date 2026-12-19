@@ -62,7 +62,7 @@ function love.load()
         _c = true,
         x = true,
         y = true,
-        _health = true,
+        _state = true,
       },
     })
     c:addObjects(table.unpack(b()))

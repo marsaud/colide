@@ -133,6 +133,11 @@ local IADataBroadcaster = {
 }
 
 local IADataListener = {
+  data = function(self, _id, _o, key, value)
+    if L.f(self._data) then
+      return self:_data(_id, _o, key, value)
+    end
+  end,
   getKeys = function(self)
     if self._getKeys then
       return self:_getKeys()
@@ -213,4 +218,5 @@ return {
   DataStore = DataStore,
   IADataBroadcaster = IADataBroadcaster,
   IADataListener = IADataListener,
+  IAData = IADataListener,
 }

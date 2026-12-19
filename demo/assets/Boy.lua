@@ -1,6 +1,7 @@
 local L = require("lib")
 local C = require("Const")
 local CONTROL = C.CONTROL
+local EVENT = C.EVENT
 local Control = require("Control")
 local testControl = Control.testControl
 
@@ -89,6 +90,7 @@ local Boy = {
         self._time = self._time - 0.2
       end
     end
+    self.__eventManager:fire(EVENT.DATA, nil, self, self.id, self:c().x .. "," .. self:c().y)
   end,
 
   _draw = function(self, id)

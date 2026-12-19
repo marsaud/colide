@@ -105,8 +105,8 @@ function love.load()
     },
     [SERVER_EVENTS.CLIENT_CREATED] = function(self, server, client)
       local o1, o2 =
-          self.__eventManager:spawn(client.id, KEY.BOY),
-          self.__eventManager:spawn(client.id, KEY.BOY2)
+        self.__eventManager:spawn(client.id, KEY.BOY),
+        self.__eventManager:spawn(client.id, KEY.BOY2)
       self.__objectsByClientId[client.id] = { o1, o2 }
       local stateDiff = self.__eventManager:fullDiff()
       if #stateDiff > 0 then
