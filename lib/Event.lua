@@ -220,6 +220,16 @@ local EventManager = Class({
     return self
   end,
 
+  spawn = function(self, postfix, key, params)
+    local f = self.__factories[key]
+    if L.f(f) then
+      local o = self:addObjects(f(postfix, params))
+      return o
+    else
+      return false
+    end
+  end,
+
   fire = function(self, e, id, o, ...)
     id = getEventId(id)
     -- debug('IN', id, e, o, ...)
