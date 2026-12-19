@@ -1,5 +1,6 @@
 local AGameUIObject = require("AGameUIObject").AGameUIObject
-local ICollidePusher = require("Collide").ICollidePusher
+local Collide = require("Collide")
+local ICollider = Collide.ICollider
 local C = require("Const")
 local CONTROL, MOVE = C.CONTROL, C.MOVE
 local Control = require("Control")
@@ -15,7 +16,7 @@ local dir = source:match("^@(.*/)") or ""
 
 local spriteSheet = love.graphics.newImage(dir .. "assets/ships.png")
 
-local ShipEnemy = AGameUIObject:extend({
+local ShipEnemy = AGameUIObject:extend(ICollider, {
   __constructors = {
     ShipEnemy = function(self)
       self._state = {
@@ -79,43 +80,6 @@ local ShipEnemy = AGameUIObject:extend({
   end,
 })
 
-local Missile = AGameUIObject:extend({
-  _getDamage = function(_, _)
-    return 100
-  end,
-  _move = function(id, _, _, _)
-    return moveVectors[MOVE.UP]
-  end,
-}, IStateMove, IRectFill)
-
-local shipFire = function(self, ctrl, dt)
-  if testControl(ctrl, CONTROL.ACT1) then
-    if self.__eventManager then
-      if self._SHIP_FIRE_DELAY and self._SHIP_FIRE_DELAY >= 0 then
-        self._SHIP_FIRE_DELAY = self._SHIP_FIRE_DELAY - dt
-      else
-        local c = self:c()
-        local missile = Missile:new({
-          id = "missile",
-          x = c.x + (self.w / 2) - 2,
-          y = c.y - 6,
-          w = 4,
-          h = 6,
-          speed = 200,
-          vector = moveVectors[MOVE.NONE]:copy(),
-          health = 100,
-          z = 80,
-        })
-        self.__eventManager:addObjects(missile)
-        self._SHIP_FIRE_DELAY = 0.15
-      end
-    end
-  else
-    self._SHIP_FIRE_DELAY = 0
-  end
-end
-
 return {
   ShipEnemy = ShipEnemy,
-  shipFire = shipFire,
 }

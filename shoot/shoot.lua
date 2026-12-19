@@ -23,10 +23,11 @@ local DataManager, DataStore, IADataBroadcaster, IADataListener =
 local source = debug.getinfo(1, "S").source
 local dir = source:match("^@(.*/)") or ""
 
-local KEY = require("game.MAP").KEY
+local GAME = require("game.GAME")
+local FKEY, ID, DAMAGE, HEALTH = GAME.FKEY, GAME.ID, GAME.DAMAGE, GAME.HEALTH
 
 local SP = require("game.lib.ShipPlayer")
-local ShipPlayer, shipFire = SP.ShipPlayer, SP.shipFire
+local Missile, ShipPlayer, shipFire = SP.Missile, SP.ShipPlayer, SP.shipFire
 local SE = require("game.lib.ShipEnemy")
 local ShipEnemy = SE.ShipEnemy
 
@@ -46,14 +47,14 @@ local scoreBox = TextBox:new({
 
 local dataStore = DataStore:new({ "score" })
 
-local dataManager = DataManager:new({ id = "DM" })
+local dataManager = DataManager:new({ id = ID.DATA_MANAGER })
 dataManager:register(dataStore)
 dataManager:subscribe(scoreBox)
 
 local Missile_DEST = AGameUIObject:extend(ICollideBlocker, {
   _getDamage = function(_, target)
-    if target and target.id == "missile" then
-      return 500
+    if target and target.id == ID.MISSILE then
+      return DAMAGE.LETHAL
     end
   end,
 })
@@ -61,7 +62,7 @@ local Missile_DEST = AGameUIObject:extend(ICollideBlocker, {
 local function shoot()
   local objects = {
     Missile_DEST:new({
-      id = "DEST",
+      id = ID.MISSILE_DSTR,
       x = 0,
       y = -3,
       w = 800,
@@ -81,13 +82,23 @@ local function shoot()
   }
 
   local factories = {
-    [KEY.PLAYER_SHIP_1] = function(postfix)
+    [FKEY.PLAYER_MISSILE_1] = function(postfix, params)
+      params._KEY_ = FKEY.PLAYER_MISSILE_1
+      params.id = ID.MISSILE
+      params.w = 4
+      params.h = 6
+      params.speed = 200
+      params.health = HEALTH.BASE
+      params.z = 80
+      return Missile:new(params)
+    end,
+    [FKEY.PLAYER_SHIP_1] = function(postfix)
       if not L.x(postfix) then
         postfix = ""
       end
       return ShipPlayer:new({
-        _KEY_ = KEY.PLAYER_SHIP_1,
-        id = "player1",
+        _KEY_ = FKEY.PLAYER_SHIP_1,
+        id = ID.PLAYER_1,
         x = 50,
         y = 50,
         w = 48,
@@ -96,25 +107,26 @@ local function shoot()
         z = 100,
       }):addPlugin("_control", shipFire)
     end,
-    [KEY.ENEMY_SHIP_1] = function(postfix)
+    [FKEY.ENEMY_SHIP_1] = function(postfix)
       if not L.x(postfix) then
         postfix = ""
       end
       return ShipEnemy:new({
-        _KEY_ = KEY.ENEMY_SHIP_1,
-        id = "enemy1",
+        _KEY_ = FKEY.ENEMY_SHIP_1,
+        id = ID.ENEMY_1,
         x = 200,
         y = 200,
         w = 48,
         h = 74,
+        health = HEALTH.BASE,
         speed = 100,
         z = 100,
       })
     end,
   }
 
-  table.insert(objects, factories[KEY.PLAYER_SHIP_1]())
-  table.insert(objects, factories[KEY.ENEMY_SHIP_1]())
+  table.insert(objects, factories[FKEY.PLAYER_SHIP_1]())
+  table.insert(objects, factories[FKEY.ENEMY_SHIP_1]())
 
   return objects, factories
 end

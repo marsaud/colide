@@ -1,5 +1,6 @@
 local AGameUIObject = require("AGameUIObject").AGameUIObject
-local ICollidePusher = require("Collide").ICollidePusher
+local Collide = require("Collide")
+local ICollider = Collide.ICollider
 local C = require("Const")
 local CONTROL, MOVE = C.CONTROL, C.MOVE
 local Control = require("Control")
@@ -13,9 +14,12 @@ local IStateMove = require("State").IStateMove
 local source = debug.getinfo(1, "S").source
 local dir = source:match("^@(.*/)") or ""
 
+local GAME = require("game.GAME")
+local FKEY, DAMAGE = GAME.FKEY, GAME.DAMAGE
+
 local spriteSheet = love.graphics.newImage(dir .. "assets/ships.png")
 
-local ShipPlayer = AGameUIObject:extend(IControlMove, IMove, {
+local ShipPlayer = AGameUIObject:extend(IControlMove, IMove, ICollider, {
   __constructors = {
     ShipPlayer = function(self)
       self._state = {
@@ -81,12 +85,12 @@ local ShipPlayer = AGameUIObject:extend(IControlMove, IMove, {
 
 local Missile = AGameUIObject:extend({
   _getDamage = function(_, _)
-    return 100
+    return DAMAGE.BASE
   end,
   _move = function(id, _, _, _)
     return moveVectors[MOVE.UP]
   end,
-}, IStateMove, IRectFill)
+}, IStateMove, IRectFill, ICollider)
 
 local shipFire = function(self, ctrl, dt)
   if testControl(ctrl, CONTROL.ACT1) then
@@ -95,18 +99,10 @@ local shipFire = function(self, ctrl, dt)
         self._SHIP_FIRE_DELAY = self._SHIP_FIRE_DELAY - dt
       else
         local c = self:c()
-        local missile = Missile:new({
-          id = "missile",
+        self.__eventManager:spawn("", FKEY.PLAYER_MISSILE_1, {
           x = c.x + (self.w / 2) - 2,
           y = c.y - 6,
-          w = 4,
-          h = 6,
-          speed = 200,
-          vector = moveVectors[MOVE.NONE]:copy(),
-          health = 100,
-          z = 80,
         })
-        self.__eventManager:addObjects(missile)
         self._SHIP_FIRE_DELAY = 0.15
       end
     end
@@ -118,4 +114,5 @@ end
 return {
   ShipPlayer = ShipPlayer,
   shipFire = shipFire,
+  Missile = Missile,
 }

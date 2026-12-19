@@ -48,11 +48,12 @@ function love.load()
         _c = true,
         x = true,
         y = true,
-        _health = true,
+        _state = true,
       },
     })
-    local objects = b()
+    local objects, factories = b()
     c:addObjects(table.unpack(objects))
+    c:addFactories(factories)
     table.insert(contexts, c)
   end
 
