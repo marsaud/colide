@@ -21,8 +21,8 @@ local Boy = require("Boy").Boy
 local TextBox = require("ui.TextBox").TextBox
 local Scroller = require("ui.Scroller").Scroller
 local Data = require("Data")
-local DataManager, IADataBroadcaster, IADataListener, IAData =
-  Data.DataManager, Data.IADataBroadcaster, Data.IADataListener, Data.IAData
+local DataStore, IADataBroadcaster, IADataListener, IAData =
+  Data.DataStore, Data.IADataBroadcaster, Data.IADataListener, Data.IAData
 local IEventCatcher = require("Event").IEventCatcher
 
 local source = debug.getinfo(1, "S").source
@@ -194,14 +194,12 @@ local function demo()
     z = 100,
   })
 
-  local textBlock = TextBox:new({
-    _data = function(self, _id, _o, key, value)
-      if key == "boy" then
-        self:print(value)
-      end
-    end,
-    z = 30,
-  }, IAData, IEventCatcher)
+  local textBlock1 = TextBox:new({ z = 30 })
+  local textBlock2 = TextBox:new({ x = 300, z = 30 })
+
+  local store = DataStore:new()
+  store:subscribe("boy", textBlock1)
+  store:subscribe("boy2", textBlock2)
 
   local objects = {
     rect2,
@@ -212,7 +210,9 @@ local function demo()
     rect7,
     boy,
     boy2,
-    textBlock,
+    store,
+    textBlock1,
+    textBlock2,
     RectStatic:new({
       id = "wall",
       x = 0,

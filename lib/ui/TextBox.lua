@@ -1,6 +1,7 @@
 local L = require("lib")
 local OOP = require("OOP")
 local Class = OOP.Class
+local IADataSubscriber = require("Data").IADataSubscriber
 local Draw = require("Draw")
 local IADraw = Draw.IADraw
 local C = require("Const")
@@ -21,31 +22,14 @@ local TextBox = Class({
       if not L.x(self.h) then
         self.h = 50
       end
-      if not L.x(self.text) then
-        self.text = ""
-      end
     end,
   },
 
-  print = function(self, text)
-    self.text = text
-  end,
-
-  clean = function(self)
-    self:print("")
-  end,
-
   _draw = function(self)
     love.graphics.rectangle(STYLE.LINE, self.x, self.y, self.w, self.h)
-    love.graphics.print(self.text, self.x + 5, self.y + 5)
+    love.graphics.print(self._data or "", self.x + 5, self.y + 5)
   end,
-
-  pushData = function(self, key, value)
-    if self.dataKey == key then
-      self:print(value)
-    end
-  end,
-}, IADraw)
+}, IADraw, IADataSubscriber)
 
 return {
   TextBox = TextBox,

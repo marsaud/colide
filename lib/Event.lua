@@ -6,7 +6,7 @@ local EVENT = C.EVENT
 local CONTROL = C.CONTROL
 local DEFAULT_CONTROL_CHANNEL = C.DEFAULT_CONTROL_CHANNEL
 local NotSerializable = require("Serializable").NotSerializable
--- local debug = require("Debug").debug
+local debug = require("Debug").debug
 local Coord = require("Couple").Coord
 
 local eventId = 0
