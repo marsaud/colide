@@ -4,14 +4,12 @@ local AGameUIObject = require("AGameUIObject").AGameUIObject
 local Draw = require("Draw")
 local IRectFill, IRectLine = Draw.IRectFill, Draw.IRectLine
 local Move = require("Move")
-local moveVectors, IMove = Move.moveVectors, Move.IMove
+local moveVectors = Move.moveVectors
 local Couple = require("Couple")
 local Vector = Couple.Vector
 local Collide = require("Collide")
 local ICollider, ICollideBlocker, ICollidePushable, ICollidePusher =
   Collide.ICollider, Collide.ICollideBlocker, Collide.ICollidePushable, Collide.ICollidePusher
-local Control = require("Control")
-local IControlMove = Control.IControlMove
 local IStateMove = require("State").IStateMove
 
 local function test()

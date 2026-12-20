@@ -1,5 +1,5 @@
 local C = require("Const")
-local COLOR, MOVE = C.COLOR, C.MOVE
+local COLOR, EVENT, MOVE = C.COLOR, C.EVENT, C.MOVE
 local AGameUIObject = require("AGameUIObject").AGameUIObject
 local Draw = require("Draw")
 local IRectFill, IRectLine = Draw.IRectFill, Draw.IRectLine
@@ -12,8 +12,7 @@ local Control = require("Control")
 local IControlMove = Control.IControlMove
 local TextBox = require("ui.TextBox").TextBox
 local Data = require("Data")
-local DataManager, IADataBroadcaster, IADataListener =
-  Data.DataManager, Data.IADataBroadcaster, Data.IADataListener
+local DataStore = Data.DataStore
 
 local function test()
   love.graphics.setLineWidth(1)
@@ -22,10 +21,6 @@ local function test()
   local Rect2D = AGameUIObject:extend(IControlMove, IMove, ICollider, ICollidePusher, IRectLine)
   local RectPassive = AGameUIObject:extend(ICollider, ICollidePusher, ICollidePushable, IRectLine)
   local RectStatic = AGameUIObject:extend(ICollideBlocker, IRectFill)
-
-  local dataManager = DataManager:new()
-
-  local DATA_KEY = "abcdef"
 
   local rect1 = Rect2D:new({
     id = "red",
@@ -36,46 +31,30 @@ local function test()
     speed = 12,
     vector = moveVectors[MOVE.NONE]:copy(),
     color = COLOR.RED,
-    _getData = function(self, key)
-      if key ~= DATA_KEY then
-        error("UNKNOWN DATA KEY")
-      end
-      return self:c().x .. ", " .. self:c().y .. "\n" .. self._c.x .. ", " .. self._c.y
+    _update = function(self, _ctrl, _dt)
+      self.__eventManager:fire(
+        EVENT.DATA,
+        nil,
+        self,
+        self.id,
+        self:c().x .. ", " .. self:c().y .. "\n" .. self._c.x .. ", " .. self._c.y
+      )
     end,
-    _getKeys = function(self)
-      return { DATA_KEY }
-    end,
-  }, IADataBroadcaster)
+  })
 
   local textBlock = TextBox:new({
     x = 500,
     y = 5,
     w = 200,
     h = 45,
-    _getKeys = function(self)
-      return { DATA_KEY }
-    end,
-    _pushData = function(self, value, key)
-      if key ~= DATA_KEY then
-        error("UNKNOWN DATA KEY")
-      end
-      self:print(value)
-    end,
-  }, IADataListener)
+  })
 
-  dataManager:register(rect1)
-  dataManager:subscribe(textBlock)
+  local store = DataStore:new()
+  store:subscribe(rect1.id, textBlock)
 
   local objects = {
-    dataManager,
+    store,
     rect1,
-    -- rect2,
-    -- rect3,
-    -- rect4,
-    -- rect5,
-    -- rect6,
-    -- rect7,
-    -- boy,
     textBlock,
     RectStatic:new({
       id = "ceil",
@@ -122,40 +101,30 @@ local function test()
   -- Movabel Boxes
   for i = 0, 3 do
     local r = RectPassive:new({
-      id = "magenta",
+      id = "magenta" .. i,
       x = 100 + i * 50,
       y = 200,
       w = 45,
       h = 35,
       color = altColor(),
-      _getData = function(self, key)
-        if key ~= DATA_KEY .. i then
-          error("UNKNOWN DATA KEY")
-        end
-        return self:c().x .. ", " .. self:c().y .. "\n" .. self._c.x .. ", " .. self._c.y
+      _update = function(self, _ctrl, _dt)
+        self.__eventManager:fire(
+          EVENT.DATA,
+          nil,
+          self,
+          self.id,
+          self:c().x .. ", " .. self:c().y .. "\n" .. self._c.x .. ", " .. self._c.y
+        )
       end,
-      _getKeys = function(self)
-        return { DATA_KEY .. i }
-      end,
-    }, IADataBroadcaster)
-    dataManager:register(r)
+    })
     table.insert(objects, r)
     local tb = TextBox:new({
       x = 100 + i * 100,
       y = 5,
       w = 105,
       h = 45,
-      _getKeys = function(self)
-        return { DATA_KEY .. i }
-      end,
-      _pushData = function(self, value, key)
-        if key ~= DATA_KEY .. i then
-          error("UNKNOWN DATA KEY")
-        end
-        self:print(value)
-      end,
-    }, IADataListener)
-    dataManager:subscribe(tb)
+    })
+    store:subscribe(r.id, tb)
     table.insert(objects, tb)
   end
 

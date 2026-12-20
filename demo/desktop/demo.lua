@@ -21,9 +21,7 @@ local Boy = require("Boy").Boy
 local TextBox = require("ui.TextBox").TextBox
 local Scroller = require("ui.Scroller").Scroller
 local Data = require("Data")
-local DataStore, IADataBroadcaster, IADataListener, IAData =
-  Data.DataStore, Data.IADataBroadcaster, Data.IADataListener, Data.IAData
-local IEventCatcher = require("Event").IEventCatcher
+local DataStore = Data.DataStore
 
 local source = debug.getinfo(1, "S").source
 local dir = source:match("^@(.*/)") or ""
