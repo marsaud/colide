@@ -59,6 +59,21 @@ local MESSAGE = {
   ID_SEPARATOR = "$",
 }
 
+local SERIAL = {
+  KEYMAP = {
+    _uid_ = true,
+    _KEY_ = true,
+    _DEL_ = true,
+    x = true,
+    y = true,
+    h = true,
+    w = true,
+    c = true,
+    _state = true,
+    _data = true,
+  },
+}
+
 return {
   COLOR = COLOR,
   CONTROL = CONTROL,
@@ -67,5 +82,6 @@ return {
   MESSAGE = MESSAGE,
   MOVE = MOVE,
   PLUGIN = PLUGIN,
+  SERIAL = SERIAL,
   STYLE = STYLE,
 }

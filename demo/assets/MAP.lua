@@ -9,6 +9,7 @@ local KEY = {
   BOY = "__boy",
   BOY2 = "__boy2",
   WALL = "__wall",
+  TEXTBOX = "__textBox",
 }
 
 return {

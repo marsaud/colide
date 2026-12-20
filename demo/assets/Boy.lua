@@ -95,8 +95,10 @@ local Boy = {
 
   _draw = function(self, id)
     local c
-    if self.c then
+    if L.f(self.c) then
       c = self:c()
+    elseif L.x(self.c) then
+      c = self.c
     else
       c = self
     end

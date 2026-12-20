@@ -15,8 +15,10 @@ local IADraw = {
 
 local rectangle = function(o, style)
   local c
-  if o.c then
+  if L.f(o.c) then
     c = o:c()
+  elseif L.x(o.c) then
+    c = o.c
   else
     c = o
   end

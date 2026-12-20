@@ -19,7 +19,11 @@ local getKeyMap = function()
 end
 
 local function _s(o, params)
-  local keyMap, keyProtect, value = params.keyMap, params.keyProtect, params.value
+  local keyMap, keyProtect, value, objRef =
+    params.keyMap, params.keyProtect, params.value, params.objRef
+  if L.f(o) then
+    o = o(objRef)
+  end
   if L.n(o) then
     return o
   elseif L.b(o) then
@@ -47,7 +51,7 @@ local function _s(o, params)
         if skey == nil then
           -- skip
         else
-          local svalue = _s(v, { keyProtect = keyProtect, value = true })
+          local svalue = _s(v, { keyProtect = keyProtect, value = true, objRef = o })
           if svalue == nil then
             -- skip
           elseif L.n(k) then

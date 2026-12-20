@@ -6,8 +6,8 @@ local EVENT = C.EVENT
 local CONTROL = C.CONTROL
 local DEFAULT_CONTROL_CHANNEL = C.DEFAULT_CONTROL_CHANNEL
 local NotSerializable = require("Serializable").NotSerializable
-local debug = require("Debug").debug
 local Coord = require("Couple").Coord
+-- local debug = require("Debug").debug
 
 local eventId = 0
 local eventCount = 0
@@ -280,11 +280,11 @@ local EventManager = Class({
     elseif o._DEL_ then
       self:removeObjects(_o)
     else
-      _o.h = o.h
-      _o.w = o.w
-      _o._health = o._health
-      _o._c = Coord:new({ x = o._c.x, y = o._c.y })
-      _o._state = o._state
+      for k, _ in pairs(C.SERIAL.KEYMAP) do
+        if L.x(o[k]) then
+          _o[k] = o[k]
+        end
+      end
     end
   end,
 

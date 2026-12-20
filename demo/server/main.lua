@@ -9,7 +9,8 @@ local EventManager = require("Event").EventManager
 local speedFactor = require("Move").speedFactor
 local Control = require("Control")
 
-local MESSAGE = require("Const").MESSAGE
+local C = require("Const")
+local MESSAGE, SERIAL = C.MESSAGE, C.SERIAL
 local L = require("lib")
 local s = require("network.server")
 local Server = s.Server
@@ -76,15 +77,7 @@ local ServerController = AController:extend({
 
 local mainServer = Server:new()
 
-setKeyMap({
-  _uid_ = true,
-  _KEY_ = true,
-  _DEL_ = true,
-  h = true,
-  w = true,
-  _c = true,
-  _state = true,
-})
+setKeyMap(SERIAL.KEYMAP)
 
 ---@diagnostic disable-next-line: duplicate-set-field
 function love.load()

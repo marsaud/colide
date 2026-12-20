@@ -196,8 +196,8 @@ local function demo()
   local textBlock2 = TextBox:new({ x = 300, z = 30 })
 
   local store = DataStore:new()
-  store:subscribe("boy", textBlock1)
-  store:subscribe("boy2", textBlock2)
+  store:subscribe(boy.id, textBlock1)
+  store:subscribe(boy2.id, textBlock2)
 
   local objects = {
     rect2,

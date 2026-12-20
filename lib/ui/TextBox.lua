@@ -2,6 +2,7 @@ local L = require("lib")
 local OOP = require("OOP")
 local Class = OOP.Class
 local IADataSubscriber = require("Data").IADataSubscriber
+local Serializable = require("Serializable").Serializable
 local Draw = require("Draw")
 local IADraw = Draw.IADraw
 local C = require("Const")
@@ -29,7 +30,7 @@ local TextBox = Class({
     love.graphics.rectangle(STYLE.LINE, self.x, self.y, self.w, self.h)
     love.graphics.print(self._data or "", self.x + 5, self.y + 5)
   end,
-}, IADraw, IADataSubscriber)
+}, IADraw, IADataSubscriber, Serializable)
 
 return {
   TextBox = TextBox,

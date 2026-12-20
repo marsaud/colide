@@ -21,8 +21,8 @@ local IStateMove = require("State").IStateMove
 local Boy = require("Boy").Boy
 local TextBox = require("ui.TextBox").TextBox
 local Data = require("Data")
-local DataManager, IADataBroadcaster, IADataListener =
-  Data.DataManager, Data.IADataBroadcaster, Data.IADataListener
+local DataStore, IADataBroadcaster, IADataListener =
+  Data.DataStore, Data.IADataBroadcaster, Data.IADataListener
 local KEY = require("assets.MAP").KEY
 
 local function demo()
@@ -47,8 +47,6 @@ local function demo()
   )
   local RectStatic = AGameUIObject:extend(ICollideBlocker, IRectFill)
   local PusherBoy = AGameUIObject:extend(IControlMove, IMove, ICollider, ICollidePusher, Boy)
-
-  local dataManager = DataManager:new({ id = "DM" })
 
   local AutoMove = {
     stateIndex = 1,
@@ -121,7 +119,6 @@ local function demo()
     vector = moveVectors[MOVE.NONE]:copy(),
     color = COLOR.BLUE,
   })
-  -- rect3:whiteList({ "boy" })
 
   local rect4 = RectPassive:new({
     _KEY_ = KEY.RECT4,
@@ -181,7 +178,7 @@ local function demo()
     end
     return PusherBoy:new({
       _KEY_ = KEY.BOY,
-      id = "boy",
+      id = "boy1",
       channel = "boy1" .. postfix,
       x = 200,
       y = 50,
@@ -200,7 +197,7 @@ local function demo()
     end
     return PusherBoy:new({
       _KEY_ = KEY.BOY,
-      id = "boy",
+      id = "boy2",
       channel = "boy2" .. postfix,
       x = 400,
       y = 150,
@@ -211,30 +208,26 @@ local function demo()
     })
   end
 
-  local textBlock = TextBox:new({
-    _getKeys = function(self)
-      return { EXAMPLE_KEY }
-    end,
-    _pushData = function(self, value, key)
-      if key ~= EXAMPLE_KEY then
-        error("UNKNOWN DATA KEY")
-      end
-      self:print(value)
-    end,
-  }, IADataListener)
+  local textBlock1 = TextBox:new({ z = 30, _KEY_ = KEY.TEXTBOX })
+  local textBlock2 = TextBox:new({ x = 300, z = 30, _KEY_ = KEY.TEXTBOX })
+
+  local store = DataStore:new()
+  store:subscribe("boy1", textBlock1)
+  store:subscribe("boy2", textBlock2)
 
   -- dataManager:register(boy)
   -- dataManager:subscribe(textBlock)
 
   local objects = {
-    dataManager,
+    store,
     rect2,
     rect3,
     rect4,
     rect5,
     rect6,
     rect7,
-    textBlock,
+    textBlock1,
+    textBlock2,
     RectStatic:new({
       _KEY_ = KEY.WALL,
       id = "wall",

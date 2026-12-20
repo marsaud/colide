@@ -25,6 +25,7 @@ local Serializable = require("Serializable").Serializable
 local AGameUIObject = Class(
   IACollide,
   IAControl,
+  IAData,
   IADraw,
   IAHit,
   IAMove,

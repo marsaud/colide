@@ -17,7 +17,10 @@ local IAData = {
 
 local IADataSubscriber = {
   write = function(self, data)
-    self._data = data
+    if data ~= self._data and self.__eventManager then
+      self._data = data
+      self.__eventManager:registerDiff(self)
+    end
   end,
 }
 
@@ -66,13 +69,16 @@ local DataStore = Class({
   end,
 
   _flush = function(self)
+    if not L.x(self.__diff) then
+      return
+    end
     for _, k in pairs(self.__diff) do
       local o = self.__subscribers[k]
       o:write(self:read(k))
     end
     self.__diff = nil
   end,
-}, IAData, IAState, IEventCatcher)
+}, IAData, IAState, IEventCatcher, NotSerializable)
 
 return {
   DataStore = DataStore,
