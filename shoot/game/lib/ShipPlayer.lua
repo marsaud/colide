@@ -102,6 +102,7 @@ local shipFire = function(self, ctrl, dt)
         self.__eventManager:spawn("", FKEY.PLAYER_MISSILE_1, {
           x = c.x + (self.w / 2) - 2,
           y = c.y - 6,
+          __source = self.id,
         })
         self._SHIP_FIRE_DELAY = 0.15
       end

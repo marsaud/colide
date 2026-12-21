@@ -24,32 +24,21 @@ local source = debug.getinfo(1, "S").source
 local dir = source:match("^@(.*/)") or ""
 
 local GAME = require("game.GAME")
-local FKEY, ID, DAMAGE, HEALTH = GAME.FKEY, GAME.ID, GAME.DAMAGE, GAME.HEALTH
+local FKEY, ID, DAMAGE, DATA, HEALTH = GAME.FKEY, GAME.ID, GAME.DAMAGE, GAME.DATA, GAME.HEALTH
 
 local SP = require("game.lib.ShipPlayer")
 local Missile, ShipPlayer, shipFire = SP.Missile, SP.ShipPlayer, SP.shipFire
 local SE = require("game.lib.ShipEnemy")
 local ShipEnemy = SE.ShipEnemy
 
-local SCORE_DATA_KEY = "_scoreData_"
-local scoreBox = TextBox:new({
-  _getKeys = function(self)
-    return { SCORE_DATA_KEY }
-  end,
-  _pushData = function(self, value, key)
-    if key ~= SCORE_DATA_KEY then
-      error("UNKNOWN DATA KEY")
-    end
-    self:print(value)
-  end,
-  z = 30,
-}, IADataListener)
+local scoreBox = TextBox:new({ z = 30 })
 
-local dataStore = DataStore:new({ "score" })
-
-local dataManager = DataManager:new({ id = ID.DATA_MANAGER })
-dataManager:register(dataStore)
-dataManager:subscribe(scoreBox)
+local dataStore = DataStore:new()
+dataStore:subscribe(DATA.SCORE, scoreBox)
+dataStore:addProcessor(DATA.SCORE, function(self, value)
+  local score = self:read(DATA.SCORE) or 0
+  return score + value
+end)
 
 local Missile_DEST = AGameUIObject:extend(ICollideBlocker, {
   _getDamage = function(_, target)
@@ -77,7 +66,6 @@ local function shoot()
       hSpeed = 0,
       vSpeed = -400,
     }),
-    dataManager,
     scoreBox,
   }
 
@@ -127,6 +115,7 @@ local function shoot()
 
   table.insert(objects, factories[FKEY.PLAYER_SHIP_1]())
   table.insert(objects, factories[FKEY.ENEMY_SHIP_1]())
+  table.insert(objects, dataStore)
 
   return objects, factories
 end

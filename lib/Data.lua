@@ -57,7 +57,6 @@ local DataStore = Class({
       error("Unsubscribed key")
     end
     if self.__processors[key] then
-      debug()
       value = self.__processors[key](self, value)
     end
     return self:_write(key, value)

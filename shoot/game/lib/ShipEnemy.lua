@@ -2,7 +2,7 @@ local AGameUIObject = require("AGameUIObject").AGameUIObject
 local Collide = require("Collide")
 local ICollider = Collide.ICollider
 local C = require("Const")
-local CONTROL, MOVE = C.CONTROL, C.MOVE
+local CONTROL, EVENT, MOVE = C.CONTROL, C.EVENT, C.MOVE
 local Control = require("Control")
 local testControl, IControlMove = Control.testControl, Control.IControlMove
 local Draw = require("Draw")
@@ -13,6 +13,8 @@ local IStateMove = require("State").IStateMove
 
 local source = debug.getinfo(1, "S").source
 local dir = source:match("^@(.*/)") or ""
+
+local GAME = require("game.GAME")
 
 local spriteSheet = love.graphics.newImage(dir .. "assets/ships.png")
 
@@ -77,6 +79,18 @@ local ShipEnemy = AGameUIObject:extend(ICollider, {
     end
     love.graphics.draw(spriteSheet, self.__quad, c.x, c.y + 74, 0, 1, -1)
     IRectLine._draw(self)
+  end,
+
+  _getDamage = function(_, _)
+    return GAME.DAMAGE.BASE
+  end,
+
+  _destroy = function(self, _id, _who, by, _vector)
+    if by.__source == GAME.ID.PLAYER_1 then
+      if self.__eventManager then
+        self.__eventManager:fire(EVENT.DATA, _id, self, GAME.DATA.SCORE, 100)
+      end
+    end
   end,
 })
 
