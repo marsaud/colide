@@ -29,6 +29,7 @@ local DataStore = Class({
     DataStore = function(self)
       self.__store = {}
       self.__subscribers = {}
+      self.__processors = {}
     end,
   },
 
@@ -44,9 +45,20 @@ local DataStore = Class({
     self.__subscribers[key] = nil
   end,
 
+  addProcessor = function(self, key, processor)
+    if not L.f(processor) then
+      error("Data processor must be a function")
+    end
+    self.__processors[key] = processor
+  end,
+
   write = function(self, key, value)
     if not self.__subscribers[key] then
       error("Unsubscribed key")
+    end
+    if self.__processors[key] then
+      debug()
+      value = self.__processors[key](self, value)
     end
     return self:_write(key, value)
   end,
