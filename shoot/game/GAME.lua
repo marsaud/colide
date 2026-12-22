@@ -2,6 +2,7 @@ local FKEY = {
   PLAYER_MISSILE_1 = "__playerMissile1",
   PLAYER_SHIP_1 = "__playership1",
   ENEMY_SHIP_1 = "__enemyShip1",
+  ENEMY_SHIP_2 = "__enemyShip2",
 }
 
 local ID = {

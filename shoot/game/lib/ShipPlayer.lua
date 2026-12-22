@@ -1,6 +1,6 @@
 local AGameUIObject = require("AGameUIObject").AGameUIObject
 local Collide = require("Collide")
-local ICollider = Collide.ICollider
+local ICollider, ICollideBlockable = Collide.ICollider, Collide.ICollideBlockable
 local C = require("Const")
 local CONTROL, MOVE = C.CONTROL, C.MOVE
 local Control = require("Control")
@@ -19,7 +19,7 @@ local FKEY, DAMAGE = GAME.FKEY, GAME.DAMAGE
 
 local spriteSheet = love.graphics.newImage(dir .. "assets/ships.png")
 
-local ShipPlayer = AGameUIObject:extend(IControlMove, IMove, ICollider, {
+local ShipPlayer = AGameUIObject:extend(IControlMove, IMove, ICollider, ICollideBlockable, {
   __constructors = {
     ShipPlayer = function(self)
       self._state = {
@@ -41,7 +41,8 @@ local ShipPlayer = AGameUIObject:extend(IControlMove, IMove, ICollider, {
   },
 
   _update = function(self, ctrl, dt)
-    local x = self.v and self:v().x or 0
+    local v = self.v and self:v()
+    local x = v and v.x or 0
     if x > 0 or testControl(ctrl, CONTROL.RIGHT) then
       self.__view = 4
     elseif x < 0 or testControl(ctrl, CONTROL.LEFT) then

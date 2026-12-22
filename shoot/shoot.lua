@@ -45,17 +45,106 @@ local Missile_DEST = AGameUIObject:extend(ICollideBlocker, {
     if target and target.id == ID.MISSILE then
       return DAMAGE.LETHAL
     end
+    return 0
   end,
 })
+
+local Ship_DEST = AGameUIObject:extend(ICollideBlocker, {
+  _getDamage = function(_, target)
+    if target and target.id == ID.ENEMY_1 then
+      return DAMAGE.LETHAL
+    end
+    return 0
+  end,
+})
+
+local Ship_BOUND = AGameUIObject:extend(ICollideBlocker)
 
 local function shoot()
   local objects = {
     Missile_DEST:new({
       id = ID.MISSILE_DSTR,
-      x = 0,
-      y = -3,
-      w = 800,
-      h = 3,
+      x = -5,
+      y = -5,
+      w = 810,
+      h = 5,
+    }),
+    Missile_DEST:new({
+      id = ID.MISSILE_DSTR,
+      x = -5,
+      y = 600,
+      w = 810,
+      h = 5,
+    }),
+    Missile_DEST:new({
+      id = ID.MISSILE_DSTR,
+      x = -5,
+      y = -5,
+      w = 5,
+      h = 610,
+    }),
+    Missile_DEST:new({
+      id = ID.MISSILE_DSTR,
+      x = 800,
+      y = -5,
+      w = 5,
+      h = 610,
+    }),
+    Ship_BOUND:new({
+      id = ID.MISSILE_DSTR,
+      x = -5,
+      y = -5,
+      w = 810,
+      h = 5,
+    }),
+    Ship_BOUND:new({
+      id = ID.MISSILE_DSTR,
+      x = -5,
+      y = 600,
+      w = 810,
+      h = 5,
+    }),
+    Ship_BOUND:new({
+      id = ID.MISSILE_DSTR,
+      x = -5,
+      y = -5,
+      w = 5,
+      h = 610,
+    }),
+    Ship_BOUND:new({
+      id = ID.MISSILE_DSTR,
+      x = 800,
+      y = -5,
+      w = 5,
+      h = 610,
+    }),
+    Ship_DEST:new({
+      id = ID.PLAYER_1,
+      x = -100,
+      y = -100,
+      w = 1000,
+      h = 5,
+    }),
+    Ship_DEST:new({
+      id = ID.PLAYER_1,
+      x = -100,
+      y = 700,
+      w = 1000,
+      h = 5,
+    }),
+    Ship_DEST:new({
+      id = ID.PLAYER_1,
+      x = -100,
+      y = -100,
+      w = 5,
+      h = 800,
+    }),
+    Ship_DEST:new({
+      id = ID.PLAYER_1,
+      x = 900,
+      y = -100,
+      w = 5,
+      h = 800,
     }),
     Scroller:new({
       path = dir .. "game/lib/assets/2D_starfield_1.png",
@@ -87,11 +176,11 @@ local function shoot()
       return ShipPlayer:new({
         _KEY_ = FKEY.PLAYER_SHIP_1,
         id = ID.PLAYER_1,
-        x = 50,
-        y = 50,
+        x = 300,
+        y = 300,
         w = 48,
         h = 74,
-        speed = 100,
+        speed = 300,
         z = 100,
       }):addPlugin("_control", shipFire)
     end,
@@ -103,7 +192,23 @@ local function shoot()
         _KEY_ = FKEY.ENEMY_SHIP_1,
         id = ID.ENEMY_1,
         x = 200,
-        y = 200,
+        y = 50,
+        w = 48,
+        h = 74,
+        health = HEALTH.BASE,
+        speed = 100,
+        z = 100,
+      })
+    end,
+    [FKEY.ENEMY_SHIP_2] = function(postfix)
+      if not L.x(postfix) then
+        postfix = ""
+      end
+      return ShipEnemy:new({
+        _KEY_ = FKEY.ENEMY_SHIP_2,
+        id = ID.ENEMY_1,
+        x = 500,
+        y = 150,
         w = 48,
         h = 74,
         health = HEALTH.BASE,
@@ -115,6 +220,7 @@ local function shoot()
 
   table.insert(objects, factories[FKEY.PLAYER_SHIP_1]())
   table.insert(objects, factories[FKEY.ENEMY_SHIP_1]())
+  table.insert(objects, factories[FKEY.ENEMY_SHIP_2]())
   table.insert(objects, dataStore)
 
   return objects, factories
